@@ -31,7 +31,7 @@ async function getJson(url, ms) {
 }
 
 function headFor(p, url) {
-  const title = `${p.name} | EIDOFOOD 이도식품`
+  const title = `${p.seo_title || p.name} | EIDOFOOD 이도식품`
   const desc = p.summary || `${p.name} — 무료배송 해외구매대행, EIDOFOOD 이도식품.`
   const img = p.photos?.[0] || `${SITE}/icon-512.png`
   const prices = (p.options || []).map((o) => o.price).filter(Boolean)
@@ -106,6 +106,7 @@ function headFor(p, url) {
   return [
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(desc)}" />`,
+    p.keywords?.length ? `<meta name="keywords" content="${esc([p.name, ...p.keywords].join(', '))}" />` : '',
     `<link rel="canonical" href="${esc(url)}" />`,
     `<meta property="og:type" content="product" />`,
     `<meta property="og:title" content="${esc(title)}" />`,
@@ -136,6 +137,7 @@ function bodyFor(p) {
   ${li(p.options, (o) => `<li>${esc(o.name)} — ${won(o.price)}</li>`)}
   <p>무료배송 · 해외구매대행 (결제 후 약 7~14일) · 개인통관고유부호 필요</p>
   ${i.howto?.length ? `<h2>이렇게 드세요</h2>${li(i.howto, (x) => `<li><strong>${esc(x.title)}</strong> ${esc(x.desc)}</li>`)}` : ''}
+  ${p.related?.length ? `<h2>함께 보면 좋은 상품</h2><ul>${p.related.map((r) => `<li><a href="/products/${esc(r.code)}">${esc(r.name)}</a>${r.price ? ` — ${won(r.price)}~` : ''}</li>`).join('')}</ul>` : ''}
   ${p.info?.length ? `<h2>제품 정보</h2><dl>${p.info.map((r) => `<dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd>`).join('')}<dt>원산지</dt><dd>중국</dd></dl>` : ''}
 </article>`
 }

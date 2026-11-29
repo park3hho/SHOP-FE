@@ -178,6 +178,17 @@ function TeaBand({ items }) {
     </section>
   )
 }
+const SEARCHED = [
+  ['차지 티백', '차지'],
+  ['차옌웨써', '차옌웨써'],
+  ['쏸메이탕', '쏸메이탕'],
+  ['젠리바오', '젠리바오'],
+  ['둥펑 음료', '둥펑'],
+  ['이덝', '이덝'],
+  ['동아차 · 동과차', '동과차'],
+  ['프란찌 쿠키', '프란찌'],
+]
+
 export default function App({ Header, Footer }) {
   const live = useLiveData()
   const chagee = useChagee()
@@ -238,6 +249,18 @@ export default function App({ Header, Footer }) {
             )
           })}
         </div>
+      </section>
+
+      {/* 많이 찾는 이름 — 구글에서 실제로 검색해 들어오는 말 (Search Console, 2026-11-29). 글자 링크만, 칩 없이 */}
+      <section className="searched">
+        <h2>많이 찾는 이름</h2>
+        <nav>
+          {SEARCHED.map(([label, q]) => (
+            <Link key={label} to={`/products?q=${encodeURIComponent(q)}`}>
+              {label}
+            </Link>
+          ))}
+        </nav>
       </section>
 
       <Footer />

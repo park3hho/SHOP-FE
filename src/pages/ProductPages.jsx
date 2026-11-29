@@ -183,7 +183,8 @@ export function ProductDetailPage({ code }) {
         const prices = d.options.map((o) => o.price).filter(Boolean)
         const low = prices.length ? Math.min(...prices) : null
         setMeta(
-          d.name,
+          d.seo_title || d.name,
+          d.summary ||
           `${d.name} (${d.name_cn})${low ? ` · ${low.toLocaleString('ko-KR')}원부터` : ''} · ${d.shipping?.separate ? '해외구매대행' : '무료배송 해외구매대행'}. 현지 그 맛 그대로, EIDOFOOD 이도식품.`,
         )
       })
@@ -384,6 +385,27 @@ export function ProductDetailPage({ code }) {
         </dl>
       )}
       {tab === 'ship' && <ShippingGuide />}
+      {p.related?.length > 0 && (
+        // 함께 보면 좋은 상품 — 같은 브랜드 먼저, 모자라면 같은 분류 (2026-11-29, 첫 페이지에서 바로 나가는 손님 줄이기)
+        <section className="pd-related">
+          <h2>함께 보면 좋은 상품</h2>
+          <div className="grid">
+            {p.related.map((r) => (
+              <Link className="card" key={r.code} to={`/products/${r.code}`}>
+                <div className="card-img">
+                  <img className="real" src={r.img} alt="" loading="lazy" />
+                  {r.img_hover && <img className="hover" src={r.img_hover} alt="" loading="lazy" />}
+                </div>
+                <div className="brand">{r.brand}</div>
+                <div className="name">{r.name}</div>
+                <div className="pr">
+                  <div className="price">{r.price ? `${won(r.price)}~` : '-'}</div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </Page>
   )
 }

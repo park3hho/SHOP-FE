@@ -175,3 +175,10 @@ a.mega-row:hover b { text-decoration: underline; text-underline-offset: 4px; }
   .tea-band h2 .cn { font-size: 22px; }
   .tea-cards { grid-template-columns: repeat(2, 1fr); gap: 16px 12px; }
 }
+
+/* 홈 '많이 찾는 이름' — 글자 링크만 (칩 없음) (2026-11-29) */
+.searched { padding: 20px 40px 28px; border-top: 1px solid var(--line); display: flex; gap: 24px; align-items: baseline; flex-wrap: wrap; }
+.searched h2 { font-size: 14px; font-weight: 700; margin: 0; }
+.searched nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+.searched nav a { color: var(--sub); text-decoration: underline; text-underline-offset: 3px; }
+.searched nav a:hover { color: var(--ink); }
