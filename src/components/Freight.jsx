@@ -14,6 +14,7 @@ export function FreightLabel({ f }) {
           운임부담점수 {f.data.score.toLocaleString(undefined, { maximumFractionDigits: 1 })}점 기준
           <br />
           {SCORE_NOTE}
+          <span className="fr-more">더 담을수록 상품 1개당 배송비가 낮아져요.</span>
         </span>
       )}
     </span>

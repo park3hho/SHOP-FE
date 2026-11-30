@@ -436,3 +436,6 @@ input[type='checkbox'] { accent-color: #000; }
 /* 상세 아래 '함께 보면 좋은 상품' (2026-11-29) */
 .pd-related { margin: 64px 0 24px; padding-top: 24px; border-top: 1px solid var(--line); }
 .pd-related h2 { font-size: 16px; font-weight: 700; margin: 0 0 16px; }
+
+/* 더 담기 안내 (2026-11-30) */
+.fr-more { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.25); color: #f3d27a; }
