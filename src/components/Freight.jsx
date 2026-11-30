@@ -57,7 +57,7 @@ function ScoreCurve({ curve, score, fee }) {
     return () => ro.disconnect()
   }, [])
   if (!curve?.length || !score) return null
-  const H = 48, T = 12, B = 12, P = 2
+  const H = 48, T = 14, B = 4, P = 2
   const x0 = curve[0][0], x1 = curve[curve.length - 1][0]
   const ys = curve.map((c) => c[1])
   const maxY = Math.max(...ys), minY = Math.min(...ys)
@@ -71,11 +71,11 @@ function ScoreCurve({ curve, score, fee }) {
       <svg width="100%" height={H} viewBox={`0 0 ${w} ${H}`} aria-label={`운임점수별 비용 그래프 · 점당 ${per.toLocaleString()}원`}>
         <path d={d} fill="none" stroke="currentColor" strokeWidth="1.4" opacity=".75" />
         <circle cx={cx} cy={cy} r="3.5" className="fr-dot" />
-        <text x={Math.min(cx + 6, w - 70)} y={cy - 6} className="fr-dot-lbl">
+        <text x={Math.min(cx + 6, w - 70)} y={Math.max(cy - 6, 22)} className="fr-dot-lbl">
           점당 {per.toLocaleString()}원
         </text>
-        <text x={P} y={H - 1} className="fr-curve-lbl">
-          운임점수별 비용 그래프
+        <text x={w - P} y={9} textAnchor="end" className="fr-curve-lbl">
+          운임부담점수별 비용 그래프
         </text>
       </svg>
     </div>
