@@ -53,6 +53,13 @@ export function useCategories() {
 }
 export const getProduct = async (code) => (await call(`/products/${encodeURIComponent(code)}`)).product
 
+// 홈 '최저가' 코너 — 서버가 조건·72시간을 판단한 상품만 (2026-11-30). 날짜 'YYYY-MM-DD' → 'M/D'
+export const lowestDate = (asof) => {
+  const [, m, d] = String(asof || '').split('-')
+  return m && d ? `${Number(m)}/${Number(d)}` : ''
+}
+export const getLowest = async (limit = 12) => (await call(`/lowest?limit=${limit}`)).items || []
+
 // ── 회원 (로그인 상태는 앱 전체가 같이 본다) ──
 let member // undefined = 아직 모름 · null = 비로그인
 const listeners = new Set()

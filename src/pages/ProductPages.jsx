@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { Page } from '../components/Layout'
-import { getProduct, listProducts, useCategories, useMember, won } from '../lib/api'
+import { getProduct, listProducts, lowestDate, useCategories, useMember, won } from '../lib/api'
 import { addToCart, setBuyNow } from '../lib/cart'
 import { useFreightOn } from '../lib/freight'
 import QuickAdd from '../components/QuickAdd'
@@ -96,6 +96,7 @@ export function ProductListPage({ query }) {
               <div className="price">{p.price ? `${won(p.price)}~` : '-'}</div>
               {p.price ? <QuickAdd code={p.code} /> : null}
             </div>
+            {p.lowest && <div className="lowest-tag"><i />최저가 {lowestDate(p.lowest.asof)}</div>}
           </Link>
         ))}
       </div>
@@ -241,6 +242,13 @@ export function ProductDetailPage({ code }) {
           <div className="brand">{p.brand}</div>
           <h1>{p.name}</h1>
           <div className="pd-price">{won(opt ? opt.price : Math.min(...p.options.map((o) => o.price)))}</div>
+          {/* 최저가 — 서버가 쿠팡·네이버 최근 3일 비교로 판단한 옵션에만 (날짜 필수, 배송 속도 언급 없음). 없으면 아무것도 안 낸다 */}
+          {opt?.lowest && (
+            <div className="lowest-note">
+              <div><i />{lowestDate(opt.lowest.asof)} 기준 최저가 · 네이버·쿠팡 비교, 1개 구매 시 배송비 포함</div>
+              <small>이 옵션 1개 총 {won(opt.lowest.our_total)} · 네이버·쿠팡 최저 {won(opt.lowest.market_min)}</small>
+            </div>
+          )}
           <dl className="pd-meta">
             <dt>배송</dt>
             <dd>{p.shipping.note}</dd>

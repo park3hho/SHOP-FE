@@ -32,7 +32,7 @@ async function getJson(url, ms) {
 
 function headFor(p, url) {
   const title = `${p.seo_title || p.name} | EIDOFOOD 이도식품`
-  const desc = p.summary || `${p.name} — 무료배송 해외구매대행, EIDOFOOD 이도식품.`
+  const desc = p.summary || `${p.name} — ${p.shipping?.separate ? '해외구매대행' : '무료배송 해외구매대행'}, EIDOFOOD 이도식품.`
   const img = p.photos?.[0] || `${SITE}/icon-512.png`
   const prices = (p.options || []).map((o) => o.price).filter(Boolean)
   const low = prices.length ? Math.min(...prices) : null
@@ -59,16 +59,22 @@ function headFor(p, url) {
             availability: 'https://schema.org/InStock',
             url,
             seller: { '@type': 'Organization', name: 'EIDOFOOD 이도식품' },
-            shippingDetails: {
-              '@type': 'OfferShippingDetails',
-              shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'KRW' },
-              shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'KR' },
-              deliveryTime: {
-                '@type': 'ShippingDeliveryTime',
-                handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' },
-                transitTime: { '@type': 'QuantitativeValue', minValue: 6, maxValue: 11, unitCode: 'DAY' },
-              },
-            },
+            // 배송비 별도형(장바구니 운임부담점수로 결제 때 정함)이면 shippingDetails 를 넣지 않는다 — 무료배송(0원)으로 적으면 사실과 달라
+            // 구글 '허위 표시' 정책 위반 위험 (2026-11-30). 무료배송 가격 구조(별도형 아님)일 때만 예전처럼 0원.
+            ...(p.shipping?.separate
+              ? {}
+              : {
+                  shippingDetails: {
+                    '@type': 'OfferShippingDetails',
+                    shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'KRW' },
+                    shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'KR' },
+                    deliveryTime: {
+                      '@type': 'ShippingDeliveryTime',
+                      handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' },
+                      transitTime: { '@type': 'QuantitativeValue', minValue: 6, maxValue: 11, unitCode: 'DAY' },
+                    },
+                  },
+                }),
             hasMerchantReturnPolicy: {
               '@type': 'MerchantReturnPolicy',
               applicableCountry: 'KR',
