@@ -439,3 +439,10 @@ input[type='checkbox'] { accent-color: #000; }
 
 /* 더 담기 안내 (2026-11-30) */
 .fr-more { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.25); color: #f3d27a; }
+
+/* 운임점수별 비용 그래프 (2026-11-30) */
+.fr-curve { margin-top: 6px; color: #666; }
+.fr-curve svg { display: block; overflow: visible; }
+.fr-dot { fill: #b35c00; }
+.fr-dot-lbl { font-size: 10px; fill: #b35c00; font-variant-numeric: tabular-nums; }
+.fr-curve-lbl { font-size: 10px; fill: currentColor; opacity: .6; }

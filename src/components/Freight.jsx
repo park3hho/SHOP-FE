@@ -1,5 +1,7 @@
 // 해외 배송비 (예상) 줄 · 운임부담점수 — 플로팅 장바구니 미리보기 · 장바구니 · 주문서 공용
 // 2026-11-27 사용자: 운임 계산 방식 · 무게 · 크기는 공개하지 않음. 무게 대신 '운임부담점수'(상품마다 정해진 점수의 합)만 보인다.
+import { useEffect, useRef, useState } from 'react'
+
 import { won } from '../lib/api'
 
 // 운임부담점수 안내 문구 (2026-11-27 사용자 지정 문구)
@@ -38,6 +40,44 @@ export function FreightBar({ data }) {
       <div className="fr-avg">
         평균 배송비 <b>{won(data.avg)}</b> <span>(상품 1개당)</span>
       </div>
+      <ScoreCurve curve={data.curve} score={data.score} fee={data.fee} />
+    </div>
+  )
+}
+
+// 운임점수별 비용 그래프 (2026-11-30 목업 A 승인) — 높이 48px, 가로 = 운임부담점수, 세로 = 1점당 배송비.
+// 점 = 지금 장바구니, 라벨 '점당 ○원'. 눈금 · 단위 없음. 곡선 값은 서버가 줌 (계산 방식은 안 내보냄).
+function ScoreCurve({ curve, score, fee }) {
+  const box = useRef(null)
+  const [w, setW] = useState(280)
+  useEffect(() => {
+    if (!box.current) return
+    const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width)))
+    ro.observe(box.current)
+    return () => ro.disconnect()
+  }, [])
+  if (!curve?.length || !score) return null
+  const H = 48, T = 12, B = 12, P = 2
+  const x0 = curve[0][0], x1 = curve[curve.length - 1][0]
+  const ys = curve.map((c) => c[1])
+  const maxY = Math.max(...ys), minY = Math.min(...ys)
+  const sx = (s) => P + ((Math.min(Math.max(s, x0), x1) - x0) / (x1 - x0)) * (w - 2 * P)
+  const sy = (v) => T + (1 - (v - minY) / (maxY - minY || 1)) * (H - T - B)
+  const d = curve.map((c, i) => `${i ? 'L' : 'M'}${sx(c[0]).toFixed(1)} ${sy(c[1]).toFixed(1)}`).join(' ')
+  const per = Math.round(fee / score / 10) * 10
+  const cx = sx(score), cy = sy(Math.min(Math.max(per, minY), maxY))
+  return (
+    <div className="fr-curve" ref={box}>
+      <svg width="100%" height={H} viewBox={`0 0 ${w} ${H}`} aria-label={`운임점수별 비용 그래프 · 점당 ${per.toLocaleString()}원`}>
+        <path d={d} fill="none" stroke="currentColor" strokeWidth="1.4" opacity=".75" />
+        <circle cx={cx} cy={cy} r="3.5" className="fr-dot" />
+        <text x={Math.min(cx + 6, w - 70)} y={cy - 6} className="fr-dot-lbl">
+          점당 {per.toLocaleString()}원
+        </text>
+        <text x={P} y={H - 1} className="fr-curve-lbl">
+          운임점수별 비용 그래프
+        </text>
+      </svg>
     </div>
   )
 }
