@@ -64,15 +64,17 @@ function ScoreCurve({ curve, score, fee }) {
   const sx = (s) => P + ((Math.min(Math.max(s, x0), x1) - x0) / (x1 - x0)) * (w - 2 * P)
   const sy = (v) => T + (1 - (v - minY) / (maxY - minY || 1)) * (H - T - B)
   const d = curve.map((c, i) => `${i ? 'L' : 'M'}${sx(c[0]).toFixed(1)} ${sy(c[1]).toFixed(1)}`).join(' ')
-  const per = Math.round(fee / score / 10) * 10
+  // 기본 점수(첫 구간) 안이면 점당 금액이 터무니없이 커서(예: 0.3점 → 점당 23,000원) '기본 운임요금'으로 (2026-11-30)
+  const base = score <= x0
+  const per = base ? curve[0][1] : Math.round(fee / score / 10) * 10
   const cx = sx(score), cy = sy(Math.min(Math.max(per, minY), maxY))
   return (
     <div className="fr-curve" ref={box}>
-      <svg width="100%" height={H} viewBox={`0 0 ${w} ${H}`} aria-label={`운임점수별 비용 그래프 · 점당 ${per.toLocaleString()}원`}>
+      <svg width="100%" height={H} viewBox={`0 0 ${w} ${H}`} aria-label={`운임부담점수별 비용 그래프 · ${base ? '기본 운임요금' : `점당 ${per.toLocaleString()}원`}`}>
         <path d={d} fill="none" stroke="currentColor" strokeWidth="1.4" opacity=".75" />
         <circle cx={cx} cy={cy} r="3.5" className="fr-dot" />
         <text x={Math.min(cx + 6, w - 70)} y={Math.max(cy - 6, 22)} className="fr-dot-lbl">
-          점당 {per.toLocaleString()}원
+          {base ? '기본 운임요금' : `점당 ${per.toLocaleString()}원`}
         </text>
         <text x={w - P} y={9} textAnchor="end" className="fr-curve-lbl">
           운임부담점수별 비용 그래프
