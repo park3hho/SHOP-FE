@@ -182,11 +182,3 @@ a.mega-row:hover b { text-decoration: underline; text-underline-offset: 4px; }
 .searched nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
 .searched nav a { color: var(--sub); text-decoration: underline; text-underline-offset: 3px; }
 .searched nav a:hover { color: var(--ink); }
-
-/* 최저가 표시 (2026-11-30) — 색 점 + 글자만, 칩·알약 배지 없이. 날짜 필수 */
-.lowest-tag { margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 6px; }
-.lowest-tag i, .lowest-note i { display: inline-block; width: 6px; height: 6px; background: #d62d20; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
-.lowest-tag i { margin-right: 0; }
-.lowest-cmp { margin-top: 4px; font-size: 11px; color: var(--mute); }
-.lowest-note { margin: -8px 0 16px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 600; }
-.lowest-note small { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; color: var(--sub); }

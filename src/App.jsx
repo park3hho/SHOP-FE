@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 
 import data from './data/mock.js'
-import { getLowest, listProducts, lowestDate } from './lib/api'
+import { listProducts } from './lib/api'
 import { useFreightOn } from './lib/freight'
 import QuickAdd from './components/QuickAdd'
 import { Link } from './lib/router'
@@ -189,43 +189,6 @@ const SEARCHED = [
   ['프란찌 쿠키', '프란찌'],
 ]
 
-// 홈 '최저가' — 서버가 쿠팡·네이버 최근 3일 비교에서 1개 구매 시 배송비 포함 총액이 가장 싼 상품만 내보낸다.
-// 3개 미만이면 섹션을 숨긴다 (2026-11-30 사용자). 날짜 없는 문구 금지.
-function LowestBand() {
-  const [items, setItems] = useState([])
-  useEffect(() => {
-    let on = true
-    getLowest(12).then((l) => on && setItems(l)).catch(() => {})
-    return () => { on = false }
-  }, [])
-  if (items.length < 3) return null
-  return (
-    <section className="best lowest">
-      <div className="best-head">
-        <h2>최저가</h2>
-        <span className="best-note">네이버·쿠팡 비교, 1개 구매 시 배송비 포함 기준</span>
-      </div>
-      <div className="best-grid">
-        {items.map((p) => (
-          <Link className="card" to={`/products/${p.code}`} key={p.code}>
-            <div className="card-img">
-              <img className="real" src={p.img} alt="" loading="lazy" />
-            </div>
-            <div className="brand">{p.brand}</div>
-            <div className="name">{p.name}</div>
-            {p.pack && <div className="pack">{p.pack}</div>}
-            <div className="pr">
-              <div className="price">{won(p.price)}{p.vary ? '~' : ''}</div>
-            </div>
-            <div className="lowest-tag"><i />최저가 {lowestDate(p.lowest.asof)}</div>
-            <div className="lowest-cmp">1개 총 {won(p.lowest.our_total)} · 네이버·쿠팡 최저 {won(p.lowest.market_min)}</div>
-          </Link>
-        ))}
-      </div>
-    </section>
-  )
-}
-
 export default function App({ Header, Footer }) {
   const live = useLiveData()
   const chagee = useChagee()
@@ -287,8 +250,6 @@ export default function App({ Header, Footer }) {
           })}
         </div>
       </section>
-
-      <LowestBand />
 
       {/* 많이 찾는 이름 — 구글에서 실제로 검색해 들어오는 말 (Search Console, 2026-11-29). 글자 링크만, 칩 없이 */}
       <section className="searched">

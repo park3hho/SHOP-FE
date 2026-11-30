@@ -33,6 +33,8 @@ async function getJson(url, ms) {
 function headFor(p, url) {
   const title = `${p.seo_title || p.name} | EIDOFOOD 이도식품`
   const desc = p.summary || `${p.name} — ${p.shipping?.separate ? '해외구매대행' : '무료배송 해외구매대행'}, EIDOFOOD 이도식품.`
+  // 검색용 설명(meta description · og:description)에만 "{M/D} 기준 네이버·쿠팡 비교 최저가 · " 접두 (2026-11-30). 제목 · JSON-LD 는 그대로(desc).
+  const metaDesc = (p.seo_prefix || '') + desc
   const img = p.photos?.[0] || `${SITE}/icon-512.png`
   const prices = (p.options || []).map((o) => o.price).filter(Boolean)
   const low = prices.length ? Math.min(...prices) : null
@@ -111,12 +113,12 @@ function headFor(p, url) {
   ]
   return [
     `<title>${esc(title)}</title>`,
-    `<meta name="description" content="${esc(desc)}" />`,
+    `<meta name="description" content="${esc(metaDesc)}" />`,
     p.keywords?.length ? `<meta name="keywords" content="${esc([p.name, ...p.keywords].join(', '))}" />` : '',
     `<link rel="canonical" href="${esc(url)}" />`,
     `<meta property="og:type" content="product" />`,
     `<meta property="og:title" content="${esc(title)}" />`,
-    `<meta property="og:description" content="${esc(desc)}" />`,
+    `<meta property="og:description" content="${esc(metaDesc)}" />`,
     `<meta property="og:url" content="${esc(url)}" />`,
     `<meta property="og:image" content="${esc(img)}" />`,
     low ? `<meta property="product:price:amount" content="${low}" /><meta property="product:price:currency" content="KRW" />` : '',
