@@ -89,7 +89,7 @@ function ScoreCurve({ curve, score, fee }) {
 // 다건구매 할인점수 배지 (2026-12-01) — 0~10점, 가벼운 상품일수록 높음. 말풍선 = 함께 담을 때 받는 할인 설명
 export function DiscountBadge({ score }) {
   if (score == null || score <= 0) return null
-  return <ScoreBadge score={score} label="할인점수" note="여러 상품을 한 번에 주문하면 할인됩니다." />
+  return <ScoreBadge score={score} label="할인점수" note="여러 상품 구매 시 할인이 적용되는 점수입니다." />
 }
 
 export function ScoreBadge({ score, suffix = '', label = '운임부담점수', note = SCORE_NOTE }) {
