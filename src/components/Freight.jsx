@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from 'react'
 import { won } from '../lib/api'
 
 // 운임부담점수 안내 문구 (2026-11-27 사용자 지정 문구)
-export const SCORE_NOTE = '운임부담점수는 무게, 크기, 상품 인기도, 한정 판매 등 여러 요소를 고려하여 정해져요.'
+export const SCORE_NOTE =
+  '운임부담점수는 배송비를 아껴 드리기 위한 기준이에요. 무게, 크기, 상품 인기도, 한정 판매 등을 함께 고려해 정해지며, 함께 담을수록 상품 1개당 배송비가 낮아집니다.'
 
 export function FreightLabel({ f }) {
   return (
@@ -16,7 +17,6 @@ export function FreightLabel({ f }) {
           운임부담점수 {f.data.score.toLocaleString(undefined, { maximumFractionDigits: 1 })}점 기준
           <br />
           {SCORE_NOTE}
-          <span className="fr-more">더 담을수록 상품 1개당 배송비가 낮아져요.</span>
         </span>
       )}
     </span>
