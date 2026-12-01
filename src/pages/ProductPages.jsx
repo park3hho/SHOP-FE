@@ -5,7 +5,6 @@ import { getProduct, listProducts, useCategories, useMember, won } from '../lib/
 import { addToCart, setBuyNow } from '../lib/cart'
 import { useFreightOn } from '../lib/freight'
 import QuickAdd from '../components/QuickAdd'
-import { ScoreBadge } from '../components/Freight'
 import { track } from '../lib/track'
 import { setMeta } from '../lib/meta'
 import { Link, navigate } from '../lib/router'
@@ -150,7 +149,6 @@ function OptionPicker({ options, value, onChange }) {
               >
                 <span className="opt-name">
                   {o.flavor || o.name}
-                  <ScoreBadge score={o.score} suffix=" (1개당)" />
                 </span>
                 <span className="opt-price">
                   <b>{won(o.price)}</b>
@@ -426,7 +424,7 @@ export function ShippingGuide() {
       <p>중국 판매처에서 구매해 받는 분 이름으로 통관한 뒤 보내 드려요. 그래서 받는 분 본인의 개인통관고유부호가 꼭 필요해요.</p>
       <h3>배송</h3>
       {sep ? (
-        <p>해외 배송비는 장바구니에 담은 상품의 운임부담점수로 정해 주문할 때 함께 받아요(제주 · 도서산간 추가 없음). 결제 후 약 7~14일. 현지 발송 · 통관 상황에 따라 늦어질 수 있어요. 현지 품절이면 3영업일 안에 알리고 그 상품 금액과 줄어든 배송비를 돌려드려요.</p>
+        <p>가격에 해외 직구 배송비가 들어 있어요. 여러 개 함께 담으면 다건구매 할인을 해 드리고, 상품 금액 3만 원 미만이면 배송비 3,000원이 붙어요(제주 · 도서산간 추가 없음). 결제 후 약 7~14일. 현지 발송 · 통관 상황에 따라 늦어질 수 있어요. 현지 품절이면 3영업일 안에 알리고 그 상품 금액과 줄어든 배송비를 돌려드려요.</p>
       ) : (
         <p>무료배송(제주 · 도서산간 포함) · 결제 후 약 7~14일. 현지 발송 · 통관 상황에 따라 늦어질 수 있어요. 현지 품절이면 3영업일 안에 알리고 전액 환불해 드려요.</p>
       )}

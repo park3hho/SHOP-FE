@@ -454,3 +454,7 @@ input[type='checkbox'] { accent-color: #000; }
 .opt-name .sc-badge { display: flex; }
 .fcart-nm span.sc-badge { display: inline-flex; overflow: visible; color: #8a6a2f; font-size: 11px; }
 .fcart-note { font-size: 11px; color: var(--sub); margin-top: 6px; }
+
+/* 다건구매 할인 (2026-12-01) */
+.summary dl .disc { color: #b35c00; font-weight: 600; }
+.free-note { margin-top: 6px; color: #b35c00; }

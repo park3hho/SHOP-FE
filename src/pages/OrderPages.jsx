@@ -4,7 +4,7 @@ import { Agreements, emptyAgree, requiredOk } from '../components/Agreements'
 import { Page } from '../components/Layout'
 import { getProfile, kst, listAddresses, myOrder, PAY_METHOD, PROGRESS, useMember, won } from '../lib/api'
 import { clearCart, getBuyNow, removeFromCart, setBuyNow, setQty, useCart } from '../lib/cart'
-import { FreightBar, FreightLabel, ScoreBadge } from '../components/Freight'
+import { FreeShipNote, PriceRows } from '../components/Freight'
 import { useFreight } from '../lib/freight'
 import { createOrder, getMyCard, getOrder, getPayConfig, payWithCard, payWithKakao, payWithNaver, payWithSavedCard } from '../lib/payments'
 import { track } from '../lib/track'
@@ -68,7 +68,6 @@ export function CartPage() {
                     {i.name}
                   </Link>
                   <div className="muted">{i.option}</div>
-                  {i.score != null && <ScoreBadge score={Math.round(i.score * i.qty * 10) / 10} />}
                   <Qty value={i.qty} onChange={(n) => setQty(i.sku, n)} onRemove={() => removeFromCart([i.sku])} />
                 </div>
                 <div className="line-price">
@@ -83,27 +82,13 @@ export function CartPage() {
           <aside className="summary">
             <h2>결제 예정 금액</h2>
             <dl>
-              <dt>상품 금액</dt>
-              <dd>{won(f.on && f.data ? f.data.sub : sum(chosen))}</dd>
-              {f.on ? (
-                <>
-                  <dt>
-                    <FreightLabel f={f} />
-                  </dt>
-                  <dd>{f.data ? won(f.data.fee) : f.loading ? '계산 중' : '-'}</dd>
-                </>
-              ) : (
-                <>
-                  <dt>배송비</dt>
-                  <dd>무료</dd>
-                </>
-              )}
+              <PriceRows q={f.on ? f.data : null} listSum={sum(chosen)} loading={f.loading} />
             </dl>
-            {f.on && <FreightBar data={f.data} />}
             <div className="summary-total">
               <span>합계</span>
-              <b>{won(f.on && f.data ? f.data.sub + f.data.fee : sum(chosen))}</b>
+              <b>{won(f.on && f.data ? f.data.total : sum(chosen))}</b>
             </div>
+            {f.on && <FreeShipNote q={f.data} />}
             <button className="btn-black" disabled={!chosen.length} onClick={order}>
               {chosen.length}개 주문하기
             </button>
@@ -245,8 +230,7 @@ export function CheckoutPage() {
     )
 
   const total = sum(lines)
-  const fee = f.on && f.data ? f.data.fee : 0
-  const grand = total + fee
+  const grand = f.on && f.data ? f.data.total : total   // 서버 견적 (주문 만들 때 다시 계산)
   const feeWait = f.on && !f.data // 배송비 계산 전에는 결제 못 함
   const submit = async () => {
     setError('')
@@ -426,23 +410,8 @@ export function CheckoutPage() {
         <aside className="summary">
           <h2>결제 금액</h2>
           <dl>
-            <dt>상품 금액</dt>
-            <dd>{won(total)}</dd>
-            {f.on ? (
-              <>
-                <dt>
-                  <FreightLabel f={f} />
-                </dt>
-                <dd>{f.data ? won(f.data.fee) : f.loading ? '계산 중' : '-'}</dd>
-              </>
-            ) : (
-              <>
-                <dt>배송비</dt>
-                <dd>무료</dd>
-              </>
-            )}
+            <PriceRows q={f.on ? f.data : null} listSum={total} loading={f.loading} />
           </dl>
-          {f.on && <FreightBar data={f.data} />}
           <div className="summary-total">
             <span>최종 결제 금액</span>
             <b>{won(grand)}</b>
@@ -602,8 +571,14 @@ function OrderDone({ o }) {
               <dd>{PAY_METHOD[o.provider] || '-'}</dd>
               <dt>결제 일시</dt>
               <dd>{o.paid_at ? kst(o.paid_at) : '-'}</dd>
+              {o.discount > 0 && (
+                <>
+                  <dt>다건구매 할인</dt>
+                  <dd>−{won(o.discount)}</dd>
+                </>
+              )}
               <dt>배송비</dt>
-              <dd>{o.shipping_fee ? won(o.shipping_fee) : '무료'}</dd>
+              <dd>{o.ship != null ? (o.ship ? won(o.ship) : '무료') : o.shipping_fee ? won(o.shipping_fee) : '무료'}</dd>
               <dt className="od-total">결제 금액</dt>
               <dd className="od-total">{won(o.total_amount)}</dd>
             </dl>

@@ -117,3 +117,35 @@ export function ScoreBadge({ score, suffix = '' }) {
     </span>
   )
 }
+// 결제 금액 줄 (2026-12-01 정가 방식) — 상품 금액(정가 합) · 다건구매 할인 · 배송비(3,000원 / 3만 원 이상 무료).
+//   q = POST /cart/freight 응답 {list_total, discount, ship, total, free_from}. 없으면(계산 중) 정가 합만.
+export const DISCOUNT_NOTE =
+  '정가에는 해외 직구 배송비가 들어 있어요. 여러 개를 함께 담으면 배송을 한 번에 묶어 보내서, 그만큼 할인해 드려요.'
+
+export function PriceRows({ q, listSum, loading }) {
+  return (
+    <>
+      <dt>상품 금액</dt>
+      <dd>{won(q ? q.list_total : listSum)}</dd>
+      {q && q.discount > 0 && (
+        <>
+          <dt className="disc">
+            <span className="fr-q" tabIndex={0}>
+              다건구매 할인
+              <span className="fr-tip">{DISCOUNT_NOTE}</span>
+            </span>
+          </dt>
+          <dd className="disc">−{won(q.discount)}</dd>
+        </>
+      )}
+      <dt>배송비</dt>
+      <dd>{q ? (q.ship ? won(q.ship) : '무료') : loading ? '계산 중' : '-'}</dd>
+    </>
+  )
+}
+
+export function FreeShipNote({ q }) {
+  if (!q || !q.ship) return null
+  const left = q.free_from - q.amount
+  return <p className="muted small free-note">{won(left)} 더 담으면 무료배송</p>
+}
