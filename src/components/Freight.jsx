@@ -1,12 +1,13 @@
 // 해외 배송비 (예상) 줄 · 운임부담점수 — 플로팅 장바구니 미리보기 · 장바구니 · 주문서 공용
 // 2026-11-27 사용자: 운임 계산 방식 · 무게 · 크기는 공개하지 않음. 무게 대신 '운임부담점수'(상품마다 정해진 점수의 합)만 보인다.
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import { won } from '../lib/api'
 
 // 운임부담점수 안내 문구 (2026-11-27 사용자 지정 문구)
 export const SCORE_NOTE =
-  '운임부담점수는 배송비를 아껴 드리기 위한 기준이에요. 무게, 크기, 상품 인기도, 한정 판매 등을 함께 고려해 정해지며, 함께 담을수록 상품 1개당 배송비가 낮아집니다.'
+  '운임부담점수는 직구 배송비를 아껴 드리기 위한 기준이에요. 무게, 크기, 상품 인기도, 한정 판매 등을 함께 고려해 정해지며, 함께 담을수록 상품 1개당 배송비가 낮아집니다.'
 
 export function FreightLabel({ f }) {
   return (
@@ -81,5 +82,38 @@ function ScoreCurve({ curve, score, fee }) {
         </text>
       </svg>
     </div>
+  )
+}
+// 상품별 운임부담점수 + 설명 말풍선 (2026-12-01 목업 승인) — 상품 상세 옵션 · 장바구니 줄 · 미리보기 줄.
+// 담기 전부터 배송비 부담을 짐작하게 해서 결제 때 놀라지 않게. 말풍선은 화면 위에 띄움(스크롤 칸에 잘리지 않게).
+export function ScoreBadge({ score, suffix = '' }) {
+  const ref = useRef(null)
+  const [pos, setPos] = useState(null)
+  if (score == null) return null
+  const open = () => {
+    const r = ref.current.getBoundingClientRect()
+    setPos({ left: Math.max(8, Math.min(r.left, window.innerWidth - 288)), bottom: window.innerHeight - r.top + 6 })
+  }
+  return (
+    <span
+      ref={ref}
+      className="sc-badge"
+      tabIndex={0}
+      onMouseEnter={open}
+      onMouseLeave={() => setPos(null)}
+      onFocus={open}
+      onBlur={() => setPos(null)}
+      onClick={(e) => (e.preventDefault(), e.stopPropagation(), pos ? setPos(null) : open())}
+    >
+      운임부담점수 {Number(score).toLocaleString(undefined, { maximumFractionDigits: 1 })}점{suffix}
+      <i aria-hidden="true">i</i>
+      {pos &&
+        createPortal(
+          <span className="sc-tip" style={{ left: pos.left, bottom: pos.bottom }}>
+            {SCORE_NOTE}
+          </span>,
+          document.body,
+        )}
+    </span>
   )
 }

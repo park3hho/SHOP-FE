@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useMember, won } from '../lib/api'
 import { removeFromCart, setQty, setBuyNow, useCart } from '../lib/cart'
 import { useFreightOn } from '../lib/freight'
+import { ScoreBadge } from './Freight'
 import { Link, navigate } from '../lib/router'
 
 const HIDE = [/^\/cart/, /^\/order/, /^\/pay/, /^\/login/, /^\/signup/]
@@ -92,6 +93,7 @@ export default function FloatingCart({ path }) {
                     <b>{i.name}</b>
                   </Link>
                   <span>{i.option}</span>
+                  {f.on && i.score != null && <ScoreBadge score={Math.round(i.score * i.qty * 10) / 10} />}
                   {/* 미리보기에서 바로 수량 (2026-11-27) — 1개에서 − 누르면 뺀다 */}
                   <span className="fcart-qty">
                     <button
@@ -127,6 +129,7 @@ export default function FloatingCart({ path }) {
               <span>합계</span>
               <span>{won(total)}</span>
             </div>
+            {f.on && <p className="fcart-note">해외 배송비는 장바구니에서 운임부담점수로 계산돼요</p>}
             <button className="btn-black fcart-order" onClick={order}>
               주문하기
             </button>

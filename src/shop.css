@@ -446,3 +446,11 @@ input[type='checkbox'] { accent-color: #000; }
 .fr-dot { fill: #b35c00; }
 .fr-dot-lbl { font-size: 10px; fill: #b35c00; font-variant-numeric: tabular-nums; }
 .fr-curve-lbl { font-size: 10px; fill: currentColor; opacity: .6; }
+
+/* 상품별 운임부담점수 (2026-12-01) */
+.sc-badge { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; font-size: 11.5px; color: #8a6a2f; border-bottom: 1px dotted #c9a96a; cursor: help; white-space: nowrap; width: max-content; }
+.sc-badge i { font-style: normal; font-size: 9.5px; line-height: 1; border: 1px solid #c9a96a; border-radius: 50%; width: 13px; height: 13px; display: inline-flex; align-items: center; justify-content: center; }
+.sc-tip { position: fixed; z-index: 80; width: 280px; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.55; padding: 9px 11px; pointer-events: none; }
+.opt-name .sc-badge { display: flex; }
+.fcart-nm span.sc-badge { display: inline-flex; overflow: visible; color: #8a6a2f; font-size: 11px; }
+.fcart-note { font-size: 11px; color: var(--sub); margin-top: 6px; }

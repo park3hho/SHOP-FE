@@ -4,7 +4,7 @@ import { Agreements, emptyAgree, requiredOk } from '../components/Agreements'
 import { Page } from '../components/Layout'
 import { getProfile, kst, listAddresses, myOrder, PAY_METHOD, PROGRESS, useMember, won } from '../lib/api'
 import { clearCart, getBuyNow, removeFromCart, setBuyNow, setQty, useCart } from '../lib/cart'
-import { FreightBar, FreightLabel } from '../components/Freight'
+import { FreightBar, FreightLabel, ScoreBadge } from '../components/Freight'
 import { useFreight } from '../lib/freight'
 import { createOrder, getMyCard, getOrder, getPayConfig, payWithCard, payWithKakao, payWithNaver, payWithSavedCard } from '../lib/payments'
 import { track } from '../lib/track'
@@ -68,6 +68,7 @@ export function CartPage() {
                     {i.name}
                   </Link>
                   <div className="muted">{i.option}</div>
+                  {i.score != null && <ScoreBadge score={Math.round(i.score * i.qty * 10) / 10} />}
                   <Qty value={i.qty} onChange={(n) => setQty(i.sku, n)} onRemove={() => removeFromCart([i.sku])} />
                 </div>
                 <div className="line-price">

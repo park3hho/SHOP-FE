@@ -5,6 +5,7 @@ import { getProduct, listProducts, useCategories, useMember, won } from '../lib/
 import { addToCart, setBuyNow } from '../lib/cart'
 import { useFreightOn } from '../lib/freight'
 import QuickAdd from '../components/QuickAdd'
+import { ScoreBadge } from '../components/Freight'
 import { track } from '../lib/track'
 import { setMeta } from '../lib/meta'
 import { Link, navigate } from '../lib/router'
@@ -147,7 +148,10 @@ function OptionPicker({ options, value, onChange }) {
                 className={`opt-row${o.sku === value ? ' on' : ''}`}
                 onClick={() => onChange(o.sku)}
               >
-                <span className="opt-name">{o.flavor || o.name}</span>
+                <span className="opt-name">
+                  {o.flavor || o.name}
+                  <ScoreBadge score={o.score} suffix=" (1개당)" />
+                </span>
                 <span className="opt-price">
                   <b>{won(o.price)}</b>
                   {u && <small>100ml당 {won(u)}</small>}
@@ -211,6 +215,7 @@ export function ProductDetailPage({ code }) {
     option: opt.name,
     price: opt.price,
     img: opt.photo || p.photos[0],
+    score: opt.score,
     qty,
   })
   const need = () => {
