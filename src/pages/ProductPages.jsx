@@ -439,14 +439,19 @@ export function ShippingGuide() {
     </div>
   )
 }
-export function Qty({ value, max = 10, onChange }) {
+// 수량 −/+ — 최대 30개. onRemove 가 있으면 1개에서 − 를 누를 때 '상품을 취소하시겠습니까?' 확인 뒤 뺀다 (2026-12-01)
+export function Qty({ value, max = 30, onChange, onRemove }) {
+  const minus = () => {
+    if (value > 1) return onChange(value - 1)
+    if (onRemove && window.confirm('상품을 취소하시겠습니까?')) onRemove()
+  }
   return (
     <span className="qty">
-      <button onClick={() => onChange(Math.max(1, value - 1))} aria-label="빼기">
+      <button onClick={minus} aria-label="빼기" disabled={value <= 1 && !onRemove}>
         −
       </button>
       <span>{value}</span>
-      <button onClick={() => onChange(Math.min(max, value + 1))} aria-label="더하기">
+      <button onClick={() => onChange(Math.min(max, value + 1))} aria-label="더하기" disabled={value >= max}>
         +
       </button>
     </span>

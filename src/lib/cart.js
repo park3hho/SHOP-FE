@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 
 const KEY = 'shop.cart'
-const MAX_QTY = 10
+export const MAX_QTY = 30 // 상품 하나에 최대 30개 (2026-12-01 사용자)
 const listeners = new Set()
 
 const read = () => {

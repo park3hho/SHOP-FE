@@ -68,7 +68,7 @@ export function CartPage() {
                     {i.name}
                   </Link>
                   <div className="muted">{i.option}</div>
-                  <Qty value={i.qty} onChange={(n) => setQty(i.sku, n)} />
+                  <Qty value={i.qty} onChange={(n) => setQty(i.sku, n)} onRemove={() => removeFromCart([i.sku])} />
                 </div>
                 <div className="line-price">
                   <b>{won(i.price * i.qty)}</b>
@@ -187,12 +187,19 @@ export function CheckoutPage() {
   // 주문서에서도 수량 −/+ (2026-11-30) — 바꾸면 바로구매 목록(세션)과, 장바구니에서 왔으면 장바구니 수량도 같이
   const [lines, setLines] = useState(() => getBuyNow() || [])
   const changeQty = (sku, n) => {
-    const q = Math.max(1, Math.min(10, n))
+    const q = Math.max(1, Math.min(30, n))
     const next = lines.map((l) => (l.sku === sku ? { ...l, qty: q } : l))
     setLines(next)
     setBuyNow(next)
     if (new URLSearchParams(window.location.search).get('buy') === 'cart') setQty(sku, q)
     setBillOrder(null) // 금액이 바뀌었으니 등록 카드 결제용 주문은 새로
+  }
+  const removeLine = (sku) => {   // 주문서에서 상품 빼기 — 마지막 하나는 못 뺌 (주문할 게 없어짐)
+    const next = lines.filter((l) => l.sku !== sku)
+    setLines(next)
+    setBuyNow(next)
+    if (new URLSearchParams(window.location.search).get('buy') === 'cart') removeFromCart([sku])
+    setBillOrder(null)
   }
   const [addrs, setAddrs] = useState([])
   const [addrId, setAddrId] = useState('new')
@@ -325,7 +332,7 @@ export function CheckoutPage() {
                 <div className="line-body">
                   <div className="name">{l.name}</div>
                   <div className="muted">{l.option}</div>
-                  <Qty value={l.qty} onChange={(n) => changeQty(l.sku, n)} />
+                  <Qty value={l.qty} onChange={(n) => changeQty(l.sku, n)} onRemove={lines.length > 1 ? () => removeLine(l.sku) : undefined} />
                 </div>
                 <b>{won(l.price * l.qty)}</b>
               </div>

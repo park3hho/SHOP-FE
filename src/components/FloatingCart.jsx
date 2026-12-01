@@ -97,12 +97,12 @@ export default function FloatingCart({ path }) {
                     <button
                       type="button"
                       aria-label={i.qty > 1 ? "하나 빼기" : "삭제"}
-                      onClick={() => (i.qty > 1 ? setQty(i.sku, i.qty - 1) : removeFromCart([i.sku]))}
+                      onClick={() => (i.qty > 1 ? setQty(i.sku, i.qty - 1) : window.confirm('상품을 취소하시겠습니까?') && removeFromCart([i.sku]))}
                     >
                       −
                     </button>
                     <em>{i.qty}</em>
-                    <button type="button" aria-label="하나 더" onClick={() => setQty(i.sku, i.qty + 1)} disabled={i.qty >= 10}>
+                    <button type="button" aria-label="하나 더" onClick={() => setQty(i.sku, i.qty + 1)} disabled={i.qty >= 30}>
                       +
                     </button>
                   </span>
