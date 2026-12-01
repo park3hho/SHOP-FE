@@ -184,7 +184,16 @@ const payOn = (cfg, k) => (EASY[k] ? !!cfg?.easy?.enabled : !!cfg?.[k]?.enabled)
 // 주문서 /order/checkout — 주문 상품 · 배송지 · 개인통관고유부호 · 결제수단 · 동의 → 결제
 export function CheckoutPage() {
   const member = useMember()
-  const lines = useMemo(() => getBuyNow() || [], [])
+  // 주문서에서도 수량 −/+ (2026-11-30) — 바꾸면 바로구매 목록(세션)과, 장바구니에서 왔으면 장바구니 수량도 같이
+  const [lines, setLines] = useState(() => getBuyNow() || [])
+  const changeQty = (sku, n) => {
+    const q = Math.max(1, Math.min(10, n))
+    const next = lines.map((l) => (l.sku === sku ? { ...l, qty: q } : l))
+    setLines(next)
+    setBuyNow(next)
+    if (new URLSearchParams(window.location.search).get('buy') === 'cart') setQty(sku, q)
+    setBillOrder(null) // 금액이 바뀌었으니 등록 카드 결제용 주문은 새로
+  }
   const [addrs, setAddrs] = useState([])
   const [addrId, setAddrId] = useState('new')
   const [addr, setAddr] = useState(EMPTY_ADDR)
@@ -315,9 +324,8 @@ export function CheckoutPage() {
                 <img src={l.img} alt="" />
                 <div className="line-body">
                   <div className="name">{l.name}</div>
-                  <div className="muted">
-                    {l.option} · {l.qty}개
-                  </div>
+                  <div className="muted">{l.option}</div>
+                  <Qty value={l.qty} onChange={(n) => changeQty(l.sku, n)} />
                 </div>
                 <b>{won(l.price * l.qty)}</b>
               </div>
