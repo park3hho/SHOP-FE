@@ -89,7 +89,7 @@ function ScoreCurve({ curve, score, fee }) {
 // 다건구매 할인점수 배지 (2026-12-01) — 0~10점, 가벼운 상품일수록 높음. 말풍선 = 함께 담을 때 받는 할인 설명
 export function DiscountBadge({ score }) {
   if (score == null || score <= 0) return null
-  return <ScoreBadge score={score} label="다건구매 할인점수" note="여러 상품을 구매할수록 할인돼요. 점수가 높을수록 할인이 커요." />
+  return <ScoreBadge score={score} label="할인점수" note="여러 상품을 한 번에 주문하면 할인됩니다." />
 }
 
 export function ScoreBadge({ score, suffix = '', label = '운임부담점수', note = SCORE_NOTE }) {
@@ -126,7 +126,7 @@ export function ScoreBadge({ score, suffix = '', label = '운임부담점수', n
 // 결제 금액 줄 (2026-12-01 정가 방식) — 상품 금액(정가 합) · 다건구매 할인 · 배송비(3,000원 / 3만 원 이상 무료).
 //   q = POST /cart/freight 응답 {list_total, discount, ship, total, free_from}. 없으면(계산 중) 정가 합만.
 export const DISCOUNT_NOTE =
-  '여러 상품을 구매할수록 할인이 커져요. 할인점수가 높은 상품일수록 할인이 커요.'
+  '여러 상품을 한 번에 주문하면 할인됩니다.'
 
 export function PriceRows({ q, listSum, loading }) {
   return (

@@ -127,7 +127,7 @@ export default function FloatingCart({ path }) {
               <span>합계</span>
               <span>{won(total)}</span>
             </div>
-            {f.on && <p className="fcart-note">여러 상품을 구매할수록 다건구매 할인 · 3만 원 이상 무료배송</p>}
+            {f.on && <p className="fcart-note">여러 상품을 한 번에 주문하면 할인 · 3만 원 이상 무료배송</p>}
             <button className="btn-black fcart-order" onClick={order}>
               주문하기
             </button>
