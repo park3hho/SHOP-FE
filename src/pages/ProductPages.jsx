@@ -5,6 +5,7 @@ import { getProduct, listProducts, useCategories, useMember, won } from '../lib/
 import { addToCart, setBuyNow } from '../lib/cart'
 import { useFreightOn } from '../lib/freight'
 import QuickAdd from '../components/QuickAdd'
+import { DiscountBadge } from '../components/Freight'
 import { track } from '../lib/track'
 import { setMeta } from '../lib/meta'
 import { Link, navigate } from '../lib/router'
@@ -96,6 +97,7 @@ export function ProductListPage({ query }) {
               <div className="price">{p.price ? `${won(p.price)}~` : '-'}</div>
               {p.price ? <QuickAdd code={p.code} /> : null}
             </div>
+            <DiscountBadge score={p.dscore} />
           </Link>
         ))}
       </div>
@@ -149,6 +151,7 @@ function OptionPicker({ options, value, onChange }) {
               >
                 <span className="opt-name">
                   {o.flavor || o.name}
+                  <DiscountBadge score={o.dscore} />
                 </span>
                 <span className="opt-price">
                   <b>{won(o.price)}</b>
@@ -214,6 +217,7 @@ export function ProductDetailPage({ code }) {
     price: opt.price,
     img: opt.photo || p.photos[0],
     score: opt.score,
+    dscore: opt.dscore,
     qty,
   })
   const need = () => {

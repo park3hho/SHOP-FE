@@ -86,7 +86,13 @@ function ScoreCurve({ curve, score, fee }) {
 }
 // 상품별 운임부담점수 + 설명 말풍선 (2026-12-01 목업 승인) — 상품 상세 옵션 · 장바구니 줄 · 미리보기 줄.
 // 담기 전부터 배송비 부담을 짐작하게 해서 결제 때 놀라지 않게. 말풍선은 화면 위에 띄움(스크롤 칸에 잘리지 않게).
-export function ScoreBadge({ score, suffix = '' }) {
+// 다건구매 할인점수 배지 (2026-12-01) — 0~10점, 가벼운 상품일수록 높음. 말풍선 = 함께 담을 때 받는 할인 설명
+export function DiscountBadge({ score }) {
+  if (score == null || score <= 0) return null
+  return <ScoreBadge score={score} label="다건구매 할인점수" note={`다른 상품과 함께 담으면 이 상품은 최대 약 ${Math.round(score * 10)}% 할인돼요. 함께 보내는 만큼 직구 배송비를 덜 받아서, 가벼운 상품일수록 점수가 높아요.`} />
+}
+
+export function ScoreBadge({ score, suffix = '', label = '운임부담점수', note = SCORE_NOTE }) {
   const ref = useRef(null)
   const [pos, setPos] = useState(null)
   if (score == null) return null
@@ -105,12 +111,12 @@ export function ScoreBadge({ score, suffix = '' }) {
       onBlur={() => setPos(null)}
       onClick={(e) => (e.preventDefault(), e.stopPropagation(), pos ? setPos(null) : open())}
     >
-      운임부담점수 {Number(score).toLocaleString(undefined, { maximumFractionDigits: 1 })}점{suffix}
+      {label} {Number(score).toLocaleString(undefined, { maximumFractionDigits: 1 })}점{suffix}
       <i aria-hidden="true">i</i>
       {pos &&
         createPortal(
           <span className="sc-tip" style={{ left: pos.left, bottom: pos.bottom }}>
-            {SCORE_NOTE}
+            {note}
           </span>,
           document.body,
         )}

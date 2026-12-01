@@ -458,3 +458,6 @@ input[type='checkbox'] { accent-color: #000; }
 /* 다건구매 할인 (2026-12-01) */
 .summary dl .disc { color: #b35c00; font-weight: 600; }
 .free-note { margin-top: 6px; color: #b35c00; }
+
+/* 다건구매 할인점수 배지 (2026-12-01) */
+.card .sc-badge { margin-top: 4px; }

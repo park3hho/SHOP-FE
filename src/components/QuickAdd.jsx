@@ -59,7 +59,7 @@ export default function QuickAdd({ code }) {
   }, [menu])
 
   const add = (p, opt) => {
-    addToCart({ sku: opt.sku, code: p.code, name: p.name, option: opt.name, price: opt.price, img: opt.photo || p.photos?.[0], score: opt.score, qty: 1 })
+    addToCart({ sku: opt.sku, code: p.code, name: p.name, option: opt.name, price: opt.price, img: opt.photo || p.photos?.[0], score: opt.score, dscore: opt.dscore, qty: 1 })
     track('add_to_cart', { code: p.code, value: opt.price, from: 'list' })
     setMenu(null)
     setDone(true)
