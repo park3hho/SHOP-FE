@@ -93,7 +93,6 @@ export function CartPage() {
             <button className="btn-black" disabled={!chosen.length} onClick={order}>
               {chosen.length}개 주문하기
             </button>
-            <p className="muted small">가격은 주문할 때 다시 확인해요.</p>
           </aside>
         </div>
       )}
