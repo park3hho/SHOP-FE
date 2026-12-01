@@ -83,7 +83,7 @@ export function CartPage() {
             <h2>결제 예정 금액</h2>
             <dl>
               <dt>상품 금액</dt>
-              <dd>{won(sum(chosen))}</dd>
+              <dd>{won(f.on && f.data ? f.data.sub : sum(chosen))}</dd>
               {f.on ? (
                 <>
                   <dt>
@@ -101,7 +101,7 @@ export function CartPage() {
             {f.on && <FreightBar data={f.data} />}
             <div className="summary-total">
               <span>합계</span>
-              <b>{won(sum(chosen) + (f.on && f.data ? f.data.fee : 0))}</b>
+              <b>{won(f.on && f.data ? f.data.sub + f.data.fee : sum(chosen))}</b>
             </div>
             <button className="btn-black" disabled={!chosen.length} onClick={order}>
               {chosen.length}개 주문하기

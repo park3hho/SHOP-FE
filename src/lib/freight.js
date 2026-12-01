@@ -45,7 +45,8 @@ export function useFreight(items) {
     setState((s) => ({ ...s, loading: true }))
     const t = setTimeout(() => {
       fetchFreight(items)
-        .then((d) => alive && setState({ loading: false, data: d }))
+        // 상품 금액도 같이 묶어 둔다 — 수량을 바꾸면 상품 금액 · 배송비 · 합계가 배송비 계산 뒤 한 번에 바뀌게 (2026-12-01)
+        .then((d) => alive && setState({ loading: false, data: { ...d, sub: items.reduce((t, i) => t + (i.price || 0) * i.qty, 0) } }))
         .catch(() => alive && setState({ loading: false, data: null }))
     }, 300)
     return () => {
