@@ -128,12 +128,10 @@ export default function FloatingCart({ path }) {
               <span>{won(total)}</span>
             </div>
             {f.on && <p className="fcart-note">여러 상품을 한 번에 주문하면 할인 · 3만 원 이상 무료배송</p>}
-            <button className="btn-black fcart-order" onClick={order}>
-              주문하기
+            {/* 바로 주문 대신 장바구니를 한 번 거치게 (2026-12-01 사용자) */}
+            <button className="btn-black fcart-order" onClick={() => (setOpen(false), navigate('/cart'))}>
+              장바구니로 가기
             </button>
-            <Link className="fcart-all" to="/cart">
-              장바구니 전체 보기 · 수량 바꾸기
-            </Link>
           </div>
         </div>
       )}

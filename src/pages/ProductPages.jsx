@@ -279,18 +279,19 @@ export function ProductDetailPage({ code }) {
                 setMsg('장바구니에 담았어요')
               }}
             >
-              장바구니
+              장바구니 담기
             </button>
+            {/* 바로구매 대신 장바구니를 한 번 거쳐 가게 (2026-12-01 사용자) — 다건구매 할인 · 무료배송 기준을 보고 더 담도록 */}
             <button
               className="btn-black"
               onClick={() => {
                 if (!need()) return
-                setBuyNow([line()])
+                addToCart(line())
                 track('add_to_cart', { code: p.code, value: opt.price * qty })
-                navigate(member ? '/order/checkout?buy=now' : '/login?next=' + encodeURIComponent('/order/checkout?buy=now'))
+                navigate('/cart')
               }}
             >
-              바로구매
+              장바구니로 가기
             </button>
           </div>
           </div>
