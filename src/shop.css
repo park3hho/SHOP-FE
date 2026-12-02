@@ -56,6 +56,8 @@
 .pager { display: flex; justify-content: center; gap: 4px; margin-top: 56px; }
 .pager a { min-width: 36px; height: 36px; display: grid; place-items: center; font-size: 14px; color: var(--sub); }
 .pager a.on { color: var(--ink); font-weight: 700; border-bottom: 2px solid var(--ink); }
+/* 페이지 수가 많으면 휴대폰에서 옆으로 넘치던 것 (가로 스크롤 100px) — 줄바꿈 */
+.pager { flex-wrap: wrap; }
 
 /* 상품 상세 */
 .pd { display: grid; grid-template-columns: 1.2fr 1fr; gap: 64px; }
