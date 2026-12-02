@@ -80,8 +80,10 @@ export function Header() {
   const [q, setQ] = useState('')
   const [mega, setMega] = useState(null) // 데스크탑: 마우스 올린 대분류 코드
   const [drawer, setDrawer] = useState(false) // 모바일 ☰ 메뉴
+  const [searchOpen, setSearchOpen] = useState(false) // 모바일(≤640px): 돋보기를 누르면 머리 아래 검색칸 (2026-12-03)
+  const cartQty = cart.reduce((n, i) => n + (i.qty || 0), 0) // 플로팅 장바구니와 같은 기준 (담은 개수 합)
   const [tab, setTab] = useState('beverage') // 모바일 메뉴 탭
-  const close = () => (setMega(null), setDrawer(false))
+  const close = () => (setMega(null), setDrawer(false), setSearchOpen(false))
   useEffect(close, [path])
   useEffect(() => {
     document.body.style.overflow = drawer ? 'hidden' : ''
@@ -127,17 +129,30 @@ export function Header() {
         </nav>
         <div className="util">
           <form
-            className="search"
+            className={`search${searchOpen ? ' open' : ''}`}
             onSubmit={(e) => {
               e.preventDefault()
+              setSearchOpen(false)
               navigate(`/products?q=${encodeURIComponent(q.trim())}`)
             }}
           >
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="검색" aria-label="상품 검색" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="상품 검색" aria-label="상품 검색" />
           </form>
+          <button
+            type="button"
+            className="search-btn"
+            aria-label="검색"
+            aria-expanded={searchOpen}
+            onClick={() => (setSearchOpen((v) => !v), setDrawer(false))}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4.5 4.5" />
+            </svg>
+          </button>
           {member ? <Link to="/my">마이페이지</Link> : <Link to="/login">로그인</Link>}
-          <Link to="/cart">장바구니 {cart.length}</Link>
-          <button className="menu-btn" aria-label="메뉴" aria-expanded={drawer} onClick={() => setDrawer(!drawer)}>
+          <Link to="/cart">장바구니 {cartQty}</Link>
+          <button className="menu-btn" aria-label="메뉴" aria-expanded={drawer} onClick={() => (setDrawer(!drawer), setSearchOpen(false))}>
             {drawer ? '✕' : '☰'}
           </button>
         </div>
