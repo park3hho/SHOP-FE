@@ -62,6 +62,13 @@ export const createOrder = async (items, extra = {}) => {
 /** 주문 다시 읽기 (결과 화면) → order */
 export const getOrder = async (code) => (await call('/orders/lookup', ref(code))).order
 
+// 비회원 주문 조회 · 취소 (2026-12-03) — 주문번호 + 주문할 때 넣은 휴대폰
+export const guestLookup = async (code, phone) => (await call('/orders/guest-lookup', { code, phone })).order
+export const guestCancel = async (code, phone, reason) => (await call('/orders/guest-cancel', { code, phone, reason })).order
+// 비회원으로 주문하기를 누른 브라우저 (탭을 닫으면 사라짐)
+export const GUEST_KEY = 'shop.guest'
+export const isGuest = () => sessionStorage.getItem(GUEST_KEY) === '1'
+
 // ── 카카오페이 ─────────────────────────────────────────────
 // 흐름: payWithKakao(code) → 카카오 결제창 → /pay/kakao/approve?order=…&pg_token=… 로 돌아옴
 //       → 그 화면에서 approveKakao(code, pg_token). 취소·실패면 /pay/kakao/cancel · /fail ?order=… → reportReturn

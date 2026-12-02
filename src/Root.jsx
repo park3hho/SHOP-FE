@@ -18,7 +18,7 @@ import {
   MyPasswordPage,
   MyProfilePage,
 } from './pages/MyPages'
-import { CartPage, CheckoutPage, OrderCompletePage } from './pages/OrderPages'
+import { CartPage, CheckoutPage, OrderCompletePage, OrderLookupPage } from './pages/OrderPages'
 import { ProductDetailPage, ProductListPage } from './pages/ProductPages'
 import PayPages from './pay/PayPages.jsx'
 import './shop.css'
@@ -56,6 +56,7 @@ function Routes() {
   if (path === '/cart') return <CartPage />
   if (path === '/order/checkout') return <CheckoutPage />
   if (path === '/order/complete') return <OrderCompletePage query={query} />
+  if (path === '/order/lookup') return <OrderLookupPage query={query} />
   if (path === '/login') return <LoginPage query={query} />
   if (path === '/signup') return <SignupPage query={query} />
   if (path === '/signup/social') return <SocialSignupPage />

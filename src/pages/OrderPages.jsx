@@ -6,10 +6,10 @@ import { getProfile, kst, listAddresses, myOrder, PAY_METHOD, PROGRESS, useMembe
 import { clearCart, getBuyNow, removeFromCart, setBuyNow, setQty, useCart } from '../lib/cart'
 import { DiscountBadge, FreeShipNote, PriceRows } from '../components/Freight'
 import { useFreight } from '../lib/freight'
-import { createOrder, getMyCard, getOrder, getPayConfig, payWithCard, payWithKakao, payWithNaver, payWithSavedCard } from '../lib/payments'
+import { createOrder, getMyCard, getOrder, getPayConfig, guestCancel, guestLookup, isGuest, payWithCard, payWithKakao, payWithNaver, payWithSavedCard } from '../lib/payments'
 import { track } from '../lib/track'
 import { Link, navigate } from '../lib/router'
-import { ORDER_ITEMS } from './agreeTexts'
+import { GUEST_ITEMS, ORDER_ITEMS } from './agreeTexts'
 import { Qty } from './ProductPages'
 
 const sum = (lines) => lines.reduce((s, l) => s + l.price * l.qty, 0)
@@ -170,6 +170,9 @@ const payOn = (cfg, k) => (EASY[k] ? !!cfg?.easy?.enabled : !!cfg?.[k]?.enabled)
 // 주문서 /order/checkout — 주문 상품 · 배송지 · 개인통관고유부호 · 결제수단 · 동의 → 결제
 export function CheckoutPage() {
   const member = useMember()
+  // 비회원 주문 (2026-12-03) — 로그인 화면에서 '비회원으로 주문하기'를 누른 탭. 로그인하면 회원 주문으로
+  const guest = !member && isGuest()
+  const AGREE = guest ? [...GUEST_ITEMS, ...ORDER_ITEMS] : ORDER_ITEMS
   const lines = useMemo(() => getBuyNow() || [], [])
   const [addrs, setAddrs] = useState([])
   const [addrId, setAddrId] = useState('new')
@@ -180,7 +183,7 @@ export function CheckoutPage() {
   const [savePccc, setSavePccc] = useState(true)
   const [pay, setPay] = useState('')
   const [cfg, setCfg] = useState(null)
-  const [agree, setAgree] = useState(emptyAgree(ORDER_ITEMS)) // 구매 진행 · 제3자 제공 · 국외 이전 (모두 필수)
+  const [agree, setAgree] = useState(emptyAgree([...GUEST_ITEMS, ...ORDER_ITEMS])) // 구매 진행 · 제3자 제공 · 국외 이전 (모두 필수)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   // 등록 카드 결제 (빌링키, 2026-11-24) — 서버 스위치가 켜져 있고 카드를 등록한 회원만
@@ -190,8 +193,9 @@ export function CheckoutPage() {
   const f = useFreight(lines) // 해외 배송비 (예상) — 주문 만들 때 서버가 다시 계산해 합계에 넣는다
 
   useEffect(() => {
-    if (member === null) navigate(`/login?next=${encodeURIComponent('/order/checkout')}`, { replace: true })
-    if (!member) return
+    if (member === null && !guest) navigate(`/login?next=${encodeURIComponent('/order/checkout')}`, { replace: true })
+    if (!member && !guest) return
+    if (member) {
     listAddresses().then((list) => {
       setAddrs(list)
       const def = list.find((a) => a.is_default)
@@ -204,10 +208,11 @@ export function CheckoutPage() {
       if (p.pccc) setPccc(p.pccc)
       if (!addr.name) setAddr((a) => ({ ...a, name: a.name || p.name, phone: a.phone || p.phone || '' }))
     })
+    }
     getPayConfig().then((c) => {
       setCfg(c)
       setPay(c.card.enabled ? 'card' : c.kakao.enabled ? 'kakao' : c.naver.enabled ? 'naver' : '')
-      if (c.billing?.enabled)
+      if (member && c.billing?.enabled)
         getMyCard()
           .then((s) => {
             if (s.card) {
@@ -236,7 +241,8 @@ export function CheckoutPage() {
     setError('')
     if (feeWait) return setError('배송비를 계산하고 있어요. 잠시 뒤 다시 눌러 주세요')
     if (!pay) return setError('결제 수단을 골라 주세요')
-    if (!requiredOk(ORDER_ITEMS, agree)) return setError('주문 동의 항목에 모두 동의해 주세요')
+    if (guest && !/^01\d[-\s]?\d{3,4}[-\s]?\d{4}$/.test((addr.phone || '').trim())) return setError('휴대폰 번호를 넣어 주세요. 주문 조회에 써요')
+    if (!requiredOk(AGREE, agree)) return setError('주문 동의 항목에 모두 동의해 주세요')
     if (pay === 'saved' && !saved?.pin_set) return setError('마이페이지 › 결제 카드에서 결제 비밀번호를 먼저 정해 주세요')
     if (pay === 'saved' && !/^\d{6}$/.test(pin)) return setError('결제 비밀번호 6자리를 넣어 주세요')
     setBusy(true)
@@ -260,8 +266,9 @@ export function CheckoutPage() {
           pccc,
           memo,
           agree: true,
-          save_address: addrId === 'new' && saveAddr,
-          save_pccc: savePccc,
+          save_address: !guest && addrId === 'new' && saveAddr,
+          save_pccc: !guest && savePccc,
+          ...(guest ? { guest: true, guest_agree: true } : {}),
         },
       )
       sessionStorage.setItem('shop.checkoutFrom', new URLSearchParams(window.location.search).get('buy') || '')
@@ -337,8 +344,9 @@ export function CheckoutPage() {
                 </button>
               </div>
             )}
+            {guest && <p className="muted small">비회원 주문은 주문번호와 이 휴대폰 번호로 조회해요.</p>}
             <AddressFields value={addr} onChange={(v) => setAddr(v)} />
-            {addrId === 'new' && (
+            {!guest && addrId === 'new' && (
               <label className="check">
                 <input type="checkbox" checked={saveAddr} onChange={(e) => setSaveAddr(e.target.checked)} /> 내 배송지에 저장
               </label>
@@ -358,9 +366,11 @@ export function CheckoutPage() {
               </a>
             </p>
             <input className="input" value={pccc} onChange={(e) => setPccc(e.target.value.toUpperCase())} placeholder="P로 시작하는 13자리" maxLength={13} />
-            <label className="check">
-              <input type="checkbox" checked={savePccc} onChange={(e) => setSavePccc(e.target.checked)} /> 회원정보에 저장
-            </label>
+            {!guest && (
+              <label className="check">
+                <input type="checkbox" checked={savePccc} onChange={(e) => setSavePccc(e.target.checked)} /> 회원정보에 저장
+              </label>
+            )}
           </section>
 
           <section>
@@ -417,7 +427,7 @@ export function CheckoutPage() {
             <b>{won(grand)}</b>
           </div>
           <div className="agree">
-            <Agreements items={ORDER_ITEMS} value={agree} onChange={(v) => (setAgree(v), setError(''))} allLabel="주문 내용 확인 · 전체 동의" />
+            <Agreements items={AGREE} value={agree} onChange={(v) => (setAgree(v), setError(''))} allLabel="주문 내용 확인 · 전체 동의" />
           </div>
           {error && <p className="error">{error}</p>}
           <button className="btn-black" disabled={busy} onClick={submit}>
@@ -432,6 +442,7 @@ export function CheckoutPage() {
 // 주문 완료 /order/complete?order=
 export function OrderCompletePage({ query }) {
   const code = query.get('order')
+  const member = useMember()
   const [o, setO] = useState(null)
   const [error, setError] = useState('')
   useEffect(() => {
@@ -463,6 +474,9 @@ export function OrderCompletePage({ query }) {
         <div className="done">
           <h1>주문을 찾지 못했어요</h1>
           <p className="muted">주문한 기기에서 다시 열거나, 로그인한 뒤 마이페이지에서 확인해 주세요.</p>
+          <p className="muted small">
+            비회원으로 주문했다면 <Link to={`/order/lookup?order=${encodeURIComponent(code || '')}`}>비회원 주문 조회</Link>
+          </p>
           <div className="done-links">
             <Link className="btn-black inline" to="/my/orders">
               내 주문 보기
@@ -475,14 +489,88 @@ export function OrderCompletePage({ query }) {
       </Page>
     )
   if (!o) return <Page narrow />
-  return <OrderDone o={o} />
+  return <OrderDone o={o} guest={member === null && isGuest()} />
+}
+
+// 비회원 주문 조회 /order/lookup — 주문번호 + 주문할 때 넣은 휴대폰 (2026-12-03). 결제 완료 · 주문 접수 단계면 바로 취소
+export function OrderLookupPage({ query }) {
+  const [code, setCode] = useState(query?.get('order') || '')
+  const [phone, setPhone] = useState('')
+  const [o, setO] = useState(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [reason, setReason] = useState('단순 변심')
+  if (o)
+    return (
+      <OrderDone o={o} guest lookup>
+        {o.can_cancel && (
+          <section className="od-sec">
+            <h2>주문 취소</h2>
+            <p className="muted small">상품 준비 전이라 바로 취소되고, 결제 금액은 전액 돌려드려요.</p>
+            <select className="select" value={reason} onChange={(e) => setReason(e.target.value)}>
+              {['단순 변심', '주문 실수', '배송이 오래 걸려서', '기타'].map((r) => (
+                <option key={r}>{r}</option>
+              ))}
+            </select>
+            {error && <p className="error">{error}</p>}
+            <button
+              className="btn-line"
+              disabled={busy}
+              onClick={async () => {
+                if (!window.confirm('이 주문을 취소할까요?')) return
+                setBusy(true)
+                setError('')
+                try {
+                  setO(await guestCancel(o.code, phone, reason))
+                } catch (e) {
+                  setError(e.message)
+                }
+                setBusy(false)
+              }}
+            >
+              {busy ? '취소 중…' : '주문 취소하기'}
+            </button>
+          </section>
+        )}
+      </OrderDone>
+    )
+  return (
+    <Page narrow>
+      <form
+        className="auth"
+        onSubmit={async (e) => {
+          e.preventDefault()
+          setBusy(true)
+          setError('')
+          try {
+            setO(await guestLookup(code.trim(), phone))
+          } catch (err) {
+            setError(err.message)
+          }
+          setBusy(false)
+        }}
+      >
+        <h1>비회원 주문 조회</h1>
+        <p className="muted small">주문 완료 화면의 주문번호와 주문할 때 넣은 휴대폰 번호를 넣어 주세요.</p>
+        <input className="input" placeholder="주문번호 (SO-로 시작)" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} required autoCapitalize="characters" />
+        <input className="input" placeholder="휴대폰 번호" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+        {error && <p className="error">{error}</p>}
+        <button className="btn-black" disabled={busy}>
+          {busy ? '조회 중…' : '조회하기'}
+        </button>
+        <p className="auth-links">
+          회원이세요? <Link to="/login?next=%2Fmy%2Forders">로그인하고 내 주문 보기</Link>
+        </p>
+      </form>
+    </Page>
+  )
 }
 
 // 주문 완료 화면 — 위에서 아래로: 완료 표시 · 주문번호 / 배송 진행 / 주문 상품 / 결제 · 배송지 / 버튼
 const ARRIVE_DAYS = [7, 14] // 해외직배송 안내 (상품 상세와 같은 문구)
 const md = (d) => `${d.getMonth() + 1}월 ${d.getDate()}일`
 
-function OrderDone({ o }) {
+function OrderDone({ o, guest = false, lookup = false, children }) {
   const paid = o.status === 'paid'
   const [copied, setCopied] = useState(false)
   const d = o.delivery
@@ -504,7 +592,7 @@ function OrderDone({ o }) {
             )}
           </span>
           <p className="od-eyebrow">{paid ? 'ORDER COMPLETE' : 'ORDER'}</p>
-          <h1>{paid ? '주문이 완료됐어요' : PROGRESS[o.progress] || '주문 확인'}</h1>
+          <h1>{paid && !lookup ? '주문이 완료됐어요' : PROGRESS[o.progress] || '주문 확인'}</h1>
           <p className="muted">
             {paid ? '주문해 주셔서 감사해요. 현지에서 상품을 준비해 보내 드릴게요.' : '결제가 끝나지 않았어요.'}
           </p>
@@ -606,10 +694,23 @@ function OrderDone({ o }) {
           </div>
         </section>
 
+        {children}
+
+        {guest && !lookup && (
+          <p className="muted small">비회원 주문이에요. 주문번호와 휴대폰 번호로 배송 현황을 볼 수 있어요. 주문번호를 복사해 두세요.</p>
+        )}
         <div className="od-links">
-          <Link className="btn-black" to={`/my/orders/${o.code}`}>
-            배송 현황 보기
-          </Link>
+          {!guest ? (
+            <Link className="btn-black" to={`/my/orders/${o.code}`}>
+              배송 현황 보기
+            </Link>
+          ) : (
+            !lookup && (
+              <Link className="btn-black" to={`/order/lookup?order=${encodeURIComponent(o.code)}`}>
+                비회원 주문 조회
+              </Link>
+            )
+          )}
           <Link className="btn-line" to="/products">
             쇼핑 계속하기
           </Link>

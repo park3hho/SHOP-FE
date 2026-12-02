@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { Agreements, emptyAgree, requiredOk } from '../components/Agreements'
 import { Page } from '../components/Layout'
+import { GUEST_KEY } from '../lib/payments'
 import { getProviders, login, signup, SOCIAL, socialComplete, socialPending, socialStartUrl } from '../lib/api'
 import { Link, navigate } from '../lib/router'
 import { SIGNUP_ITEMS } from './agreeTexts'
@@ -89,6 +90,7 @@ export function LoginPage({ query }) {
   const [busy, setBusy] = useState(false)
   const next = safeNext(query)
   const notice = socialNotice(query)
+  const forOrder = next.startsWith('/order/')
   return (
     <Page narrow>
       <form
@@ -108,7 +110,25 @@ export function LoginPage({ query }) {
       >
         <h1>로그인</h1>
         {notice && <p className="notice">{notice}</p>}
-        <SocialButtons next={next} />
+        <SocialButtons next={next} divider={!forOrder} />
+        {forOrder && (
+          <>
+            {/* 장바구니 → 주문하기로 왔으면 가입 없이 바로 주문도 (2026-12-03) */}
+            <button
+              type="button"
+              className="btn-line guest-btn"
+              onClick={() => {
+                sessionStorage.setItem(GUEST_KEY, '1')
+                navigate(next, { replace: true })
+              }}
+            >
+              비회원으로 주문하기
+            </button>
+            <div className="or-line">
+              <span>또는 이메일로</span>
+            </div>
+          </>
+        )}
         <input className="input" type="email" autoComplete="email" placeholder="이메일" value={email} onChange={(e) => setEmail(e.target.value)} required />
         <input className="input" type="password" autoComplete="current-password" placeholder="비밀번호" value={pw} onChange={(e) => setPw(e.target.value)} required />
         {error && <p className="error">{error}</p>}
@@ -117,6 +137,8 @@ export function LoginPage({ query }) {
         </button>
         <p className="auth-links">
           처음이세요? <Link to={`/signup?next=${encodeURIComponent(next)}`}>회원가입</Link>
+          <span className="sep"> · </span>
+          <Link to="/order/lookup">비회원 주문 조회</Link>
         </p>
       </form>
     </Page>
