@@ -53,6 +53,12 @@ export const getPayConfig = async () => {
 
 /** 주문 만들기 — items: [{ sku, qty }] → order { code, total_amount, status, … }
  *  실제 상품(회원)은 extra 에 { shipping:{name,phone,zip,addr1,addr2}, pccc, memo, agree:true, save_address, save_pccc } */
+// 통관부호 확인 (관세청) — { ok: true | false | null, message }. null = 확인 못 함 (주문은 막지 않는다)
+export const checkPccc = async (pccc, name, phone, zip) => {
+  const r = await call('/pccc/check', { pccc, name, phone, zip })
+  return { ok: r.ok === undefined ? null : r.ok, message: r.message || '' }
+}
+
 export const createOrder = async (items, extra = {}) => {
   const { order, token } = await call('/orders', { items, ...extra })
   localStorage.setItem(KEY(order.code), token)

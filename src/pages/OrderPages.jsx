@@ -6,7 +6,7 @@ import { getProfile, kst, listAddresses, myOrder, PAY_METHOD, PROGRESS, useMembe
 import { clearCart, getBuyNow, removeFromCart, setBuyNow, setQty, useCart } from '../lib/cart'
 import { DiscountBadge, FreeShipNote, PriceRows } from '../components/Freight'
 import { useFreight } from '../lib/freight'
-import { createOrder, getMyCard, getOrder, getPayConfig, guestCancel, guestLookup, isGuest, payWithCard, payWithKakao, payWithNaver, payWithSavedCard } from '../lib/payments'
+import { checkPccc, createOrder, getMyCard, getOrder, getPayConfig, guestCancel, guestLookup, isGuest, payWithCard, payWithKakao, payWithNaver, payWithSavedCard } from '../lib/payments'
 import { track } from '../lib/track'
 import { Link, navigate } from '../lib/router'
 import { GUEST_ITEMS, ORDER_ITEMS } from './agreeTexts'
@@ -181,6 +181,7 @@ export function CheckoutPage() {
   const [memo, setMemo] = useState('')
   const [pccc, setPccc] = useState('')
   const [savePccc, setSavePccc] = useState(true)
+  const [pcccChk, setPcccChk] = useState(null) // 관세청 확인 결과 { ok, message } — 부호 · 받는 분 · 휴대폰 · 우편번호가 다 찬 뒤 자동
   const [pay, setPay] = useState('')
   const [cfg, setCfg] = useState(null)
   const [agree, setAgree] = useState(emptyAgree([...GUEST_ITEMS, ...ORDER_ITEMS])) // 구매 진행 · 제3자 제공 · 국외 이전 (모두 필수)
@@ -191,6 +192,26 @@ export function CheckoutPage() {
   const [pin, setPin] = useState('')
   const [billOrder, setBillOrder] = useState(null) // 비밀번호를 틀려 다시 누를 때 같은 주문을 쓴다
   const f = useFreight(lines) // 해외 배송비 (예상) — 주문 만들 때 서버가 다시 계산해 합계에 넣는다
+
+  // 통관부호 자동 확인 (관세청) — 13자리가 차고 받는 분 이름 · 휴대폰 · 우편번호가 있으면 잊지 않고 알려 준다. 못 확인해도(관세청 장애) 주문은 막지 않는다.
+  useEffect(() => {
+    setPcccChk(null)
+    if (pccc.length !== 13 || !/^P\d{12}$/.test(pccc)) return
+    if (!addr.name || !addr.phone || !addr.zip) {
+      setPcccChk({ ok: null, message: '받는 분 이름 · 휴대폰 · 우편번호를 넣으면 관세청에 바로 확인해 드려요.' })
+      return
+    }
+    let live = true
+    const t = setTimeout(() => {
+      checkPccc(pccc, addr.name, addr.phone, addr.zip)
+        .then((r) => live && setPcccChk(r))
+        .catch(() => live && setPcccChk({ ok: null, message: '지금은 관세청 확인이 안 돼요. 그대로 주문하셔도 돼요.' }))
+    }, 600)
+    return () => {
+      live = false
+      clearTimeout(t)
+    }
+  }, [pccc, addr.name, addr.phone, addr.zip])
 
   useEffect(() => {
     if (member === null && !guest) navigate(`/login?next=${encodeURIComponent('/order/checkout')}`, { replace: true })
@@ -365,7 +386,14 @@ export function CheckoutPage() {
                 발급·조회 (관세청)
               </a>
             </p>
-            <input className="input" value={pccc} onChange={(e) => setPccc(e.target.value.toUpperCase())} placeholder="P로 시작하는 13자리" maxLength={13} />
+            <input className="input" value={pccc} onChange={(e) => setPccc(e.target.value.toUpperCase().replace(/[^P0-9]/g, ''))} placeholder="P로 시작하는 13자리" maxLength={13} inputMode="text" autoComplete="off" />
+            {pccc.length === 13 && pcccChk && (
+              <p className="small" style={{ margin: '6px 0 0', color: pcccChk.ok === true ? '#1a7f37' : pcccChk.ok === false ? '#c0392b' : undefined }}>
+                {pcccChk.ok === true ? '✓ ' : ''}
+                {pcccChk.message}
+              </p>
+            )}
+            {pccc.length === 13 && !pcccChk && <p className="muted small" style={{ margin: '6px 0 0' }}>관세청에 확인하는 중…</p>}
             {!guest && (
               <label className="check">
                 <input type="checkbox" checked={savePccc} onChange={(e) => setSavePccc(e.target.checked)} /> 회원정보에 저장
