@@ -380,13 +380,31 @@ export function CheckoutPage() {
 
           <section>
             <h2>개인통관고유부호</h2>
-            <p className="muted small">
-              해외에서 받는 분 이름으로 통관해요. 받는 분과 같은 사람의 부호여야 해요.{' '}
-              <a href="https://unipass.customs.go.kr/csp/persIndex.do" target="_blank" rel="noreferrer">
-                발급·조회 (관세청)
-              </a>
+            <p className="muted small">해외에서 받는 분 이름으로 통관해요. 받는 분과 같은 사람의 부호여야 해요.</p>
+            <a className="btn" href="https://ecos.customs.go.kr/ecp/index.do" target="_blank" rel="noreferrer" style={{ display: 'block', textAlign: 'center', margin: '8px 0' }}>
+              내 통관부호 찾기 · 발급하기 (관세청)
+            </a>
+            <p className="muted small" style={{ margin: '0 0 8px' }}>
+              관세청에서 &lsquo;개인통관고유부호를 알고 싶으신가요?&rsquo; → 본인인증 → 부호 복사 → 아래에 붙여넣기. 없으면 같은 곳에서 바로 발급돼요 (무료).
             </p>
             <input className="input" value={pccc} onChange={(e) => setPccc(e.target.value.toUpperCase().replace(/[^P0-9]/g, ''))} placeholder="P로 시작하는 13자리" maxLength={13} inputMode="text" autoComplete="off" />
+            {pccc.length < 13 && navigator.clipboard?.readText && (
+              <button
+                type="button"
+                className="link small"
+                style={{ margin: '6px 0 0', background: 'none', border: 0, padding: 0, textDecoration: 'underline', cursor: 'pointer' }}
+                onClick={async () => {
+                  try {
+                    const t = ((await navigator.clipboard.readText()) || '').toUpperCase().replace(/[^P0-9]/g, '')
+                    if (/^P\d{12}/.test(t)) setPccc(t.slice(0, 13))
+                  } catch {
+                    /* 복사한 값을 못 읽으면 직접 붙여넣기 */
+                  }
+                }}
+              >
+                복사한 통관부호 붙여넣기
+              </button>
+            )}
             {pccc.length === 13 && pcccChk && (
               <p className="small" style={{ margin: '6px 0 0', color: pcccChk.ok === true ? '#1a7f37' : pcccChk.ok === false ? '#c0392b' : undefined }}>
                 {pcccChk.ok === true ? '✓ ' : ''}
