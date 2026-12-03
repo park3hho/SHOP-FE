@@ -409,6 +409,7 @@ export function CheckoutPage() {
               <p className="small" style={{ margin: '6px 0 0', color: pcccChk.ok === true ? '#1a7f37' : pcccChk.ok === false ? '#c0392b' : undefined }}>
                 {pcccChk.ok === true ? '✓ ' : ''}
                 {pcccChk.message}
+                {pcccChk.ok === false && ' 그대로 주문은 되지만 통관이 늦어질 수 있어요.'}
               </p>
             )}
             {pccc.length === 13 && !pcccChk && <p className="muted small" style={{ margin: '6px 0 0' }}>관세청에 확인하는 중…</p>}
