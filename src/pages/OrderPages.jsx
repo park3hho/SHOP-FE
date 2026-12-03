@@ -381,7 +381,7 @@ export function CheckoutPage() {
           <section>
             <h2>개인통관고유부호</h2>
             <p className="muted small">해외에서 받는 분 이름으로 통관해요. 받는 분과 같은 사람의 부호여야 해요.</p>
-            <a className="btn" href="https://ecos.customs.go.kr/ecp/index.do" target="_blank" rel="noreferrer" style={{ display: 'block', textAlign: 'center', margin: '8px 0' }}>
+            <a className="btn" href="https://ecos.customs.go.kr/ecp/index.do" target="_blank" rel="noreferrer" style={{ display: 'block', textAlign: 'center', margin: '10px 0', padding: '13px 12px', background: '#000', color: '#fff', fontWeight: 700, textDecoration: 'none' }}>
               내 통관부호 찾기 · 발급하기 (관세청)
             </a>
             <p className="muted small" style={{ margin: '0 0 8px' }}>
