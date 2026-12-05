@@ -145,7 +145,7 @@ export function PriceRows({ q, listSum, loading }) {
         </>
       )}
       <dt>배송비</dt>
-      <dd>{q ? (q.ship ? won(q.ship) : '무료') : loading ? '계산 중' : '-'}</dd>
+      <dd>{q ? (q.ship ? won(q.ship) : q.free_until && q.amount < q.free_from ? `무료 (기간한정 ~${+q.free_until.slice(5, 7)}/${+q.free_until.slice(8, 10)})` : '무료') : loading ? '계산 중' : '-'}</dd>
     </>
   )
 }
