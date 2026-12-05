@@ -144,14 +144,6 @@ export function PriceRows({ q, listSum, loading }) {
           <dd className="disc">−{won(q.discount)}</dd>
         </>
       )}
-      <dt>배송비</dt>
-      <dd>{q ? (q.ship ? won(q.ship) : q.free_until && q.amount < q.free_from ? `무료 (기간한정 ~${+q.free_until.slice(5, 7)}/${+q.free_until.slice(8, 10)})` : '무료') : loading ? '계산 중' : '-'}</dd>
     </>
   )
-}
-
-export function FreeShipNote({ q }) {
-  if (!q || !q.ship) return null
-  const left = q.free_from - q.amount
-  return <p className="muted small free-note">{won(left)} 더 담으면 무료배송</p>
 }

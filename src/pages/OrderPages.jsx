@@ -4,7 +4,7 @@ import { Agreements, emptyAgree, requiredOk } from '../components/Agreements'
 import { Page } from '../components/Layout'
 import { getProfile, kst, listAddresses, myOrder, PAY_METHOD, PROGRESS, useMember, won } from '../lib/api'
 import { clearCart, getBuyNow, removeFromCart, setBuyNow, setQty, useCart } from '../lib/cart'
-import { DiscountBadge, FreeShipNote, PriceRows } from '../components/Freight'
+import { DiscountBadge, PriceRows } from '../components/Freight'
 import { useFreight } from '../lib/freight'
 import { checkPccc, createOrder, getMyCard, getOrder, getPayConfig, guestCancel, guestLookup, isGuest, payWithCard, payWithKakao, payWithNaver, payWithSavedCard } from '../lib/payments'
 import { track } from '../lib/track'
@@ -89,7 +89,6 @@ export function CartPage() {
               <span>합계</span>
               <b>{won(f.on && f.data ? f.data.total : sum(chosen))}</b>
             </div>
-            {f.on && <FreeShipNote q={f.data} />}
             <button className="btn-black" disabled={!chosen.length} onClick={order}>
               {chosen.length}개 주문하기
             </button>
@@ -712,8 +711,6 @@ function OrderDone({ o, guest = false, lookup = false, children }) {
                   <dd>−{won(o.discount)}</dd>
                 </>
               )}
-              <dt>배송비</dt>
-              <dd>{o.ship != null ? (o.ship ? won(o.ship) : '무료') : o.shipping_fee ? won(o.shipping_fee) : '무료'}</dd>
               <dt className="od-total">결제 금액</dt>
               <dd className="od-total">{won(o.total_amount)}</dd>
             </dl>
