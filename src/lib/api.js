@@ -141,6 +141,8 @@ export const deleteAddress = (id) => call(`/me/addresses/${id}`, { method: 'DELE
 // ── 내 주문 ──
 export const myOrders = async () => (await call('/me/orders')).items
 export const myOrder = async (code) => (await call(`/me/orders/${encodeURIComponent(code)}`)).order
+// 구매확정 (2026-12-04) — 배송 완료된 내 주문
+export const confirmMyOrder = async (code) => (await call(`/me/orders/${encodeURIComponent(code)}/confirm`, { body: {} })).order
 export const cancelMyOrder = async (code, reason) =>
   (await call(`/me/orders/${encodeURIComponent(code)}/cancel`, { body: { reason } })).order
 

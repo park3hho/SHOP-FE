@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Page } from '../components/Layout'
 import {
   cancelMyOrder,
+  confirmMyOrder,
   changePassword,
   createPassword,
   deleteAddress,
@@ -56,7 +57,8 @@ const HOME_STEPS = [
   { label: '배송 중', has: (l) => l >= 2 && l <= 6 },
   { label: '배송 완료', has: (l) => l === 7 },
 ]
-const stateLabel = (o) => (o.progress === 'cancelled' || !o.delivery ? PROGRESS[o.progress] : o.delivery.label)
+const stateLabel = (o) =>
+  o.confirmed_at ? '구매확정' : o.progress === 'cancelled' || !o.delivery ? PROGRESS[o.progress] : o.delivery.label
 
 // 마이페이지 틀 — 왼쪽 메뉴 + 오른쪽 내용. 로그인 안 했으면 로그인으로
 function MyLayout({ path, title, children }) {
@@ -267,6 +269,37 @@ export function MyOrderPage({ code }) {
             <dt>결제 시각</dt>
             <dd>{kst(o.paid_at) || '-'}</dd>
           </dl>
+          {/* 구매확정 (2026-12-04) — 배송 완료 뒤. 10일 지나면 자동 */}
+          {o.confirmed_at && (
+            <p className="muted small">
+              {kst(o.confirmed_at)} 구매확정{o.confirmed_by === 'auto' ? ' (배송 완료 10일 뒤 자동)' : ''}
+            </p>
+          )}
+          {o.can_confirm && (
+            <div className="cancel-box">
+              <h2 className="sub-title">구매확정</h2>
+              <p className="muted small">
+                상품을 잘 받으셨다면 구매확정해 주세요. 구매확정 뒤 반품 · 교환은 고객센터로 알려 주세요.
+                {o.auto_confirm_on && ` ${kst(o.auto_confirm_on).slice(0, 10)}에 자동으로 구매확정돼요.`}
+              </p>
+              <button
+                className="btn-black"
+                disabled={busy}
+                onClick={async () => {
+                  if (!window.confirm('구매확정할까요?')) return
+                  setBusy(true)
+                  try {
+                    setO(await confirmMyOrder(o.code))
+                  } catch (e) {
+                    setError(e.message)
+                  }
+                  setBusy(false)
+                }}
+              >
+                {busy ? '확정 중…' : '구매확정하기'}
+              </button>
+            </div>
+          )}
           {o.can_cancel && (
             <div className="cancel-box">
               <h2 className="sub-title">주문 취소</h2>
