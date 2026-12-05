@@ -280,7 +280,7 @@ export function MyOrderPage({ code }) {
               <h2 className="sub-title">구매확정</h2>
               <p className="muted small">
                 상품을 잘 받으셨다면 구매확정해 주세요. 구매확정 뒤 반품 · 교환은 고객센터로 알려 주세요.
-                {o.auto_confirm_on && ` ${kst(o.auto_confirm_on).slice(0, 10)}에 자동으로 구매확정돼요.`}
+                {o.auto_confirm_on && ` ${kst(o.auto_confirm_on).slice(0, 10)}에 자동으로 구매확정됩니다.`}
               </p>
               <button
                 className="btn-black"
