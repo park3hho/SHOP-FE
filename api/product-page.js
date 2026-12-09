@@ -61,22 +61,17 @@ function headFor(p, url) {
             availability: 'https://schema.org/InStock',
             url,
             seller: { '@type': 'Organization', name: 'EIDOFOOD 이도식품' },
-            // 배송비 별도형(장바구니 운임부담점수로 결제 때 정함)이면 shippingDetails 를 넣지 않는다 — 무료배송(0원)으로 적으면 사실과 달라
-            // 구글 '허위 표시' 정책 위반 위험 (2026-11-30). 무료배송 가격 구조(별도형 아님)일 때만 예전처럼 0원.
-            ...(p.shipping?.separate
-              ? {}
-              : {
-                  shippingDetails: {
-                    '@type': 'OfferShippingDetails',
-                    shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'KRW' },
-                    shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'KR' },
-                    deliveryTime: {
-                      '@type': 'ShippingDeliveryTime',
-                      handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' },
-                      transitTime: { '@type': 'QuantitativeValue', minValue: 6, maxValue: 11, unitCode: 'DAY' },
-                    },
-                  },
-                }),
+            // 자사몰은 배송비를 받지 않는다 (2026-12-04 사용자) → 무료배송(0원)으로 적는다. 가격(정가)에 해외 운임이 이미 들어 있다.
+            shippingDetails: {
+              '@type': 'OfferShippingDetails',
+              shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'KRW' },
+              shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'KR' },
+              deliveryTime: {
+                '@type': 'ShippingDeliveryTime',
+                handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' },
+                transitTime: { '@type': 'QuantitativeValue', minValue: 6, maxValue: 11, unitCode: 'DAY' },
+              },
+            },
             hasMerchantReturnPolicy: {
               '@type': 'MerchantReturnPolicy',
               applicableCountry: 'KR',
