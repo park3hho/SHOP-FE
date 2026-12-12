@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>테스트 시작 | 이도 에니어그램 테스트</title>
+<meta name="description" content="120문항으로 알아보는 나의 에니어그램 유형과 날개. 이도 에니어그램 테스트">
+<link rel="icon" href="/favicon.ico">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#1d1f24;background:#fafaf8;line-height:1.6}
+  .wrap{max-width:640px;margin:0 auto;padding:28px 20px 48px;min-height:100vh;display:flex;flex-direction:column}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#777;border-bottom:1px solid #ddd;padding-bottom:12px}
+  .top a{color:#777;text-decoration:none}
+  h1{font-size:26px;margin:28px 0 8px}
+  p{margin:0 0 10px}
+  .muted{color:#777;font-size:13px}
+  .btn{display:block;width:100%;padding:15px;border:1px solid #1d1f24;background:#1d1f24;color:#fff;font-size:16px;font-weight:700;border-radius:2px;cursor:pointer;margin-top:18px}
+  .btn.ghost{background:#fff;color:#1d1f24}
+  .bar{height:4px;background:#e5e5e2;margin:18px 0 6px}
+  .bar i{display:block;height:100%;background:#1d1f24;transition:width .2s}
+  .count{font-size:13px;color:#777;display:flex;justify-content:space-between}
+  .q{font-size:21px;font-weight:700;margin:40px 0 28px;min-height:96px;word-break:keep-all}
+  .scale{border-top:1px solid #ddd}
+  .scale button{display:flex;width:100%;align-items:center;gap:12px;padding:14px 4px;border:0;border-bottom:1px solid #ddd;background:none;font-size:16px;color:#1d1f24;cursor:pointer;text-align:left}
+  .scale button:hover{background:#f0f0ec}
+  .scale button.on{font-weight:700}
+  .scale b{width:22px;color:#999;font-weight:400}
+  .scale button.on b{color:#1d1f24}
+  .nav{display:flex;justify-content:space-between;margin-top:18px}
+  .nav button{background:none;border:0;color:#777;font-size:14px;cursor:pointer;padding:6px 0}
+  .res-type{font-size:15px;color:#777;margin-top:28px}
+  .res-name{font-size:30px;font-weight:800;margin:2px 0 12px}
+  .rows{border-top:1px solid #ddd;margin-top:18px}
+  .row{display:grid;grid-template-columns:96px 1fr 34px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #ddd;font-size:14px}
+  .row .g{height:8px;background:#e5e5e2}
+  .row .g i{display:block;height:100%;background:#9a9a94}
+  .row.main .g i{background:#1d1f24}
+  .row.main{font-weight:700}
+  .row span:last-child{text-align:right;color:#777}
+  h2{font-size:17px;margin:28px 0 8px}
+  ul{padding-left:18px;margin:0}
+  .warn{border-left:3px solid #c0392b;padding:8px 12px;background:#fff;font-size:14px;margin-top:18px}
+  footer{margin-top:auto;padding-top:28px;font-size:12px;color:#888}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="/enneagram.html">이도 에니어그램 테스트</a><span id="topcount"></span></div>
+
+  <section id="intro">
+    <h1>나의 에니어그램 유형 찾기</h1>
+    <p>120개 문장을 읽고 지금의 나와 얼마나 비슷한지 골라 주세요. 약 10~15분 걸립니다.</p>
+    <p class="muted">정답은 없습니다. 되고 싶은 모습보다 평소의 나에 가깝게 답할수록 결과가 정확합니다. 응답은 이 기기에만 저장되고 서버로 보내지 않습니다.</p>
+    <button class="btn" id="start">테스트 시작하기</button>
+    <button class="btn ghost hide" id="resume">이어서 하기</button>
+  </section>
+
+  <section id="quiz" class="hide">
+    <div class="bar"><i id="prog" style="width:0"></i></div>
+    <div class="count"><span id="num"></span><span id="pct"></span></div>
+    <div class="q" id="qtext"></div>
+    <div class="scale" id="scale"></div>
+    <div class="nav"><button id="back">이전 문항</button><button id="restart">처음부터</button></div>
+  </section>
+
+  <section id="result" class="hide">
+    <div class="res-type">나의 에니어그램 유형</div>
+    <div class="res-name" id="rname"></div>
+    <p id="rsum"></p>
+    <div id="rwarn"></div>
+    <h2>강점</h2><ul id="rstr"></ul>
+    <h2>주의할 점</h2><ul id="rcare"></ul>
+    <h2>성장 방향</h2><p id="rgrow"></p>
+    <h2>9가지 유형 점수</h2>
+    <div class="rows" id="rows"></div>
+    <p class="muted" style="margin-top:10px">점수 범위 13~65. 날개는 주 유형 양옆 번호 중 점수가 높은 쪽입니다.</p>
+    <button class="btn" id="share">결과 복사하기</button>
+    <button class="btn ghost" id="again">다시 하기</button>
+    <a class="btn ghost" style="text-align:center;text-decoration:none" href="https://pf.kakao.com/_gTPxmX">카카오톡 채널 추가하기</a>
+  </section>
+
+  <footer>결과는 자기 이해를 돕는 참고 자료이며 의학적·심리학적 진단을 대신하지 않습니다.<br>운영: 이도 · 대표 박찬호 · 사업자등록번호 715-07-03296</footer>
+</div>
+<script>
+const ITEMS = [{"q": "일이 대충 끝나면 마음이 편하지 않다.", "t": 1, "r": 0, "v": ""}, {"q": "주변 사람이 필요한 것을 먼저 알아채는 편이다.", "t": 2, "r": 0, "v": ""}, {"q": "목표를 세우면 반드시 이루고 싶다.", "t": 3, "r": 0, "v": ""}, {"q": "나는 다른 사람들과 근본적으로 다르다고 느낀다.", "t": 4, "r": 0, "v": ""}, {"q": "무언가를 깊이 이해할 때까지 파고든다.", "t": 5, "r": 0, "v": ""}, {"q": "일이 잘못될 경우를 미리 생각해 둔다.", "t": 6, "r": 0, "v": ""}, {"q": "새롭고 재미있는 일을 늘 찾아다닌다.", "t": 7, "r": 0, "v": ""}, {"q": "상황을 내가 주도해야 마음이 편하다.", "t": 8, "r": 0, "v": ""}, {"q": "다툼이 생기면 중간에서 조율하려 한다.", "t": 9, "r": 0, "v": ""}, {"q": "해야 할 일을 미루면 죄책감이 든다.", "t": 1, "r": 0, "v": ""}, {"q": "내가 베푼 만큼 알아주지 않으면 서운하다.", "t": 2, "r": 0, "v": ""}, {"q": "경쟁이 있으면 더 힘이 난다.", "t": 3, "r": 0, "v": ""}, {"q": "나만의 취향과 스타일이 분명하다.", "t": 4, "r": 0, "v": ""}, {"q": "감정보다 사실과 논리로 이야기하는 게 편하다.", "t": 5, "r": 0, "v": ""}, {"q": "걱정이 꼬리에 꼬리를 무는 편이다.", "t": 6, "r": 0, "v": ""}, {"q": "여행이나 새로운 경험에는 돈을 아끼지 않는다.", "t": 7, "r": 0, "v": ""}, {"q": "갈등이 생겨도 피하지 않고 맞선다.", "t": 8, "r": 0, "v": ""}, {"q": "조용하고 편안한 상태가 가장 좋다.", "t": 9, "r": 0, "v": ""}, {"q": "화가 나도 드러내기보다 참는 편이다.", "t": 1, "r": 0, "v": ""}, {"q": "관계가 틀어지면 일이 손에 잡히지 않는다.", "t": 2, "r": 0, "v": ""}, {"q": "감정보다 해야 할 일이 먼저다.", "t": 3, "r": 0, "v": ""}, {"q": "진정성 없는 대화는 금방 지친다.", "t": 4, "r": 0, "v": ""}, {"q": "전문 지식을 쌓는 데 시간을 아끼지 않는다.", "t": 5, "r": 0, "v": ""}, {"q": "확신이 없으면 쉽게 움직이지 않는다.", "t": 6, "r": 0, "v": ""}, {"q": "선택지가 많을수록 좋다.", "t": 7, "r": 0, "v": ""}, {"q": "어려운 상황일수록 더 강해진다.", "t": 8, "r": 0, "v": ""}, {"q": "결정을 남에게 맡길 때가 많다.", "t": 9, "r": 0, "v": ""}, {"q": "실수를 발견하면 바로 고쳐야 직성이 풀린다.", "t": 1, "r": 0, "v": ""}, {"q": "부탁을 받으면 거절하기가 어렵다.", "t": 2, "r": 0, "v": ""}, {"q": "남들에게 유능해 보이는 것이 중요하다.", "t": 3, "r": 0, "v": ""}, {"q": "남들이 다 하는 평범한 것에는 끌리지 않는다.", "t": 4, "r": 0, "v": ""}, {"q": "행동하기 전에 충분히 관찰하고 분석한다.", "t": 5, "r": 0, "v": ""}, {"q": "결정하기 전에 다른 사람의 의견을 확인하고 싶다.", "t": 6, "r": 0, "v": ""}, {"q": "지루한 상황을 견디기 힘들다.", "t": 7, "r": 0, "v": ""}, {"q": "약한 모습을 보이는 것이 싫다.", "t": 8, "r": 0, "v": ""}, {"q": "웬만한 일에는 쉽게 화가 나지 않는다.", "t": 9, "r": 0, "v": ""}, {"q": "감정보다 원칙에 따라 판단하려 한다.", "t": 1, "r": 0, "v": ""}, {"q": "힘든 친구가 있으면 내가 먼저 나서서 돕는다.", "t": 2, "r": 0, "v": ""}, {"q": "실패한 모습을 남에게 보이기 싫다.", "t": 3, "r": 0, "v": ""}, {"q": "갖지 못한 것을 동경하는 마음이 크다.", "t": 4, "r": 0, "v": ""}, {"q": "이 문항에는 '보통이다'를 선택해 주세요.", "t": 0, "r": 0, "v": "attn"}, {"q": "필요한 것만 갖고 단순하게 사는 편이다.", "t": 5, "r": 0, "v": ""}, {"q": "윗사람에게 기대면서도 한편으로 반발심이 든다.", "t": 6, "r": 0, "v": ""}, {"q": "한 가지에 오래 묶여 있으면 답답하다.", "t": 7, "r": 0, "v": ""}, {"q": "결정을 빠르고 과감하게 내린다.", "t": 8, "r": 0, "v": ""}, {"q": "갈등을 피하려고 그냥 넘어갈 때가 많다.", "t": 9, "r": 0, "v": ""}, {"q": "규칙은 상황에 따라 얼마든지 바꿔도 된다고 생각한다.", "t": 1, "r": 1, "v": ""}, {"q": "다른 사람이 나를 어떻게 생각하든 별로 상관없다.", "t": 2, "r": 1, "v": ""}, {"q": "남들이 내 성과를 몰라도 아무렇지 않다.", "t": 3, "r": 1, "v": ""}, {"q": "남들과 비슷하게 사는 것이 편하다.", "t": 4, "r": 1, "v": ""}, {"q": "내 생각과 감정을 사람들과 자주 나눈다.", "t": 5, "r": 1, "v": ""}, {"q": "처음 보는 사람도 쉽게 믿는다.", "t": 6, "r": 1, "v": ""}, {"q": "재미보다는 의무를 먼저 생각한다.", "t": 7, "r": 1, "v": ""}, {"q": "부딪치기보다는 한발 물러선다.", "t": 8, "r": 1, "v": ""}, {"q": "갈등이 있으면 바로 따지고 넘어간다.", "t": 9, "r": 1, "v": ""}, {"q": "스스로에게 엄격하다는 말을 자주 듣는다.", "t": 1, "r": 0, "v": ""}, {"q": "사람들에게 꼭 필요한 존재이고 싶다.", "t": 2, "r": 0, "v": ""}, {"q": "상황에 따라 보여 주는 모습을 잘 바꾼다.", "t": 3, "r": 0, "v": ""}, {"q": "슬픈 음악이나 영화에 오래 잠겨 있곤 한다.", "t": 4, "r": 0, "v": ""}, {"q": "내 시간과 공간을 침범당하는 게 싫다.", "t": 5, "r": 0, "v": ""}, {"q": "한번 믿은 사람에게는 끝까지 의리를 지킨다.", "t": 6, "r": 0, "v": ""}, {"q": "계획을 세워도 더 좋은 게 생기면 바꾼다.", "t": 7, "r": 0, "v": ""}, {"q": "누가 나를 통제하려 하면 강하게 반발한다.", "t": 8, "r": 0, "v": ""}, {"q": "여러 사람의 입장을 모두 이해할 수 있다.", "t": 9, "r": 0, "v": ""}, {"q": "속으로 나를 평가하는 목소리가 자주 들린다.", "t": 1, "r": 0, "v": ""}, {"q": "사람들의 기분을 맞춰 주려고 애쓴다.", "t": 2, "r": 0, "v": ""}, {"q": "성공한 사람을 보면 나도 해낼 수 있다는 생각이 든다.", "t": 3, "r": 0, "v": ""}, {"q": "창작이나 표현 활동으로 나를 드러내고 싶다.", "t": 4, "r": 0, "v": ""}, {"q": "개인적인 이야기를 잘 꺼내지 않는다.", "t": 5, "r": 0, "v": ""}, {"q": "책임감이 강하다는 말을 자주 듣는다.", "t": 6, "r": 0, "v": ""}, {"q": "불편한 감정은 다른 즐거운 일로 덮는 편이다.", "t": 7, "r": 0, "v": ""}, {"q": "화가 나면 바로 드러나는 편이다.", "t": 8, "r": 0, "v": ""}, {"q": "사람들이 나와 있으면 편하다고 한다.", "t": 9, "r": 0, "v": ""}, {"q": "옳고 그름의 기준이 분명한 편이다.", "t": 1, "r": 0, "v": ""}, {"q": "누군가 고맙다고 할 때 큰 힘을 얻는다.", "t": 2, "r": 0, "v": ""}, {"q": "성과로 인정받을 때 가장 뿌듯하다.", "t": 3, "r": 0, "v": ""}, {"q": "감정을 깊고 강하게 느끼는 편이다.", "t": 4, "r": 0, "v": ""}, {"q": "혼자 생각할 시간이 꼭 필요하다.", "t": 5, "r": 0, "v": ""}, {"q": "믿을 수 있는 사람이나 조직에 속해 있을 때 안심이 된다.", "t": 6, "r": 0, "v": ""}, {"q": "하고 싶은 일이 너무 많아 다 하기 어렵다.", "t": 7, "r": 0, "v": ""}, {"q": "나는 살면서 한 번도 거짓말을 해 본 적이 없다.", "t": 0, "r": 0, "v": "sd"}, {"q": "할 말은 돌려 말하지 않고 직접 한다.", "t": 8, "r": 0, "v": ""}, {"q": "내 의견보다 분위기를 맞추는 게 편하다.", "t": 9, "r": 0, "v": ""}, {"q": "더 나은 방법이 보이면 그냥 넘어가기 어렵다.", "t": 1, "r": 0, "v": ""}, {"q": "처음 만난 사람과도 금방 가까워진다.", "t": 2, "r": 0, "v": ""}, {"q": "쉬고 있으면 뒤처지는 것 같아 불안하다.", "t": 3, "r": 0, "v": ""}, {"q": "남이 나를 진짜로 이해하지 못한다고 느낄 때가 있다.", "t": 4, "r": 0, "v": ""}, {"q": "잘 모르는 상태로 나서는 것이 불편하다.", "t": 5, "r": 0, "v": ""}, {"q": "규칙과 절차가 분명하면 마음이 놓인다.", "t": 6, "r": 0, "v": ""}, {"q": "분위기를 띄우는 역할을 자주 한다.", "t": 7, "r": 0, "v": ""}, {"q": "내 사람은 내가 지킨다는 생각이 강하다.", "t": 8, "r": 0, "v": ""}, {"q": "무엇을 원하느냐는 질문에 바로 답하기 어렵다.", "t": 9, "r": 0, "v": ""}, {"q": "결과가 적당하면 세부 사항은 신경 쓰지 않는다.", "t": 1, "r": 1, "v": ""}, {"q": "남의 문제에는 되도록 끼어들지 않는다.", "t": 2, "r": 1, "v": ""}, {"q": "결과보다 과정을 즐기는 것만으로 충분하다.", "t": 3, "r": 1, "v": ""}, {"q": "내 감정은 크게 오르내리지 않는다.", "t": 4, "r": 1, "v": ""}, {"q": "준비가 덜 돼도 일단 부딪쳐 보는 편이다.", "t": 5, "r": 1, "v": ""}, {"q": "앞으로 무슨 일이 생길지 거의 걱정하지 않는다.", "t": 6, "r": 1, "v": ""}, {"q": "같은 일상이 반복되는 것이 편하다.", "t": 7, "r": 1, "v": ""}, {"q": "다른 사람의 결정을 따르는 편이 편하다.", "t": 8, "r": 1, "v": ""}, {"q": "내 입장을 분명하게 주장하는 편이다.", "t": 9, "r": 1, "v": ""}, {"q": "남이 규칙을 어기는 걸 보면 속으로 짜증이 난다.", "t": 1, "r": 0, "v": ""}, {"q": "내 일보다 남의 일을 먼저 챙길 때가 많다.", "t": 2, "r": 0, "v": ""}, {"q": "효율이 떨어지는 일은 견디기 힘들다.", "t": 3, "r": 0, "v": ""}, {"q": "무언가 빠져 있다는 허전함을 자주 느낀다.", "t": 4, "r": 0, "v": ""}, {"q": "사람을 많이 만나면 에너지가 빨리 바닥난다.", "t": 5, "r": 0, "v": ""}, {"q": "누군가의 숨은 의도를 의심할 때가 있다.", "t": 6, "r": 0, "v": ""}, {"q": "힘든 일이 있어도 금방 밝은 쪽을 본다.", "t": 7, "r": 0, "v": ""}, {"q": "부당한 일을 보면 참지 않고 나선다.", "t": 8, "r": 0, "v": ""}, {"q": "중요한 일을 앞두고도 미룰 때가 있다.", "t": 9, "r": 0, "v": ""}, {"q": "물건이 제자리에 있어야 마음이 놓인다.", "t": 1, "r": 0, "v": ""}, {"q": "내 필요를 말하는 것이 어색하다.", "t": 2, "r": 0, "v": ""}, {"q": "일정과 할 일 목록을 늘 머릿속에 두고 산다.", "t": 3, "r": 0, "v": ""}, {"q": "기분에 따라 하루의 능률이 크게 달라진다.", "t": 4, "r": 0, "v": ""}, {"q": "복잡한 문제를 푸는 것이 즐겁다.", "t": 5, "r": 0, "v": ""}, {"q": "위험해 보이는 일은 여러 번 확인한다.", "t": 6, "r": 0, "v": ""}, {"q": "아이디어가 꼬리를 물고 떠오른다.", "t": 7, "r": 0, "v": ""}, {"q": "지금까지 모든 문항에 솔직하게 답했다.", "t": 0, "r": 0, "v": "honest"}, {"q": "영향력을 갖는 것이 중요하다.", "t": 8, "r": 0, "v": ""}, {"q": "익숙한 습관대로 하루를 보내는 것이 편하다.", "t": 9, "r": 0, "v": ""}];
+const LABELS = ['전혀 아니다','아니다','보통이다','그렇다','매우 그렇다'];
+const TYPES = {
+ 1:{n:'개혁가',s:'옳은 방식과 높은 기준을 중요하게 여기는 원칙주의자입니다. 맡은 일을 끝까지 바르게 해내려는 책임감이 강합니다.',st:['꼼꼼하고 정확함','공정하고 정직함','스스로 개선하는 힘'],c:['자신과 남에게 지나치게 엄격해질 수 있음','작은 흠에 마음이 오래 머묾','참아 둔 화가 한꺼번에 나올 수 있음'],g:'완벽하지 않아도 충분히 괜찮다는 여유를 연습하면, 7번의 가벼움과 즐거움이 살아납니다.'},
+ 2:{n:'조력가',s:'다른 사람의 필요를 먼저 알아채고 돕는 따뜻한 사람입니다. 관계 속에서 힘을 얻습니다.',st:['공감 능력과 배려','사람을 잇는 친화력','어려울 때 먼저 손 내미는 행동력'],c:['내 필요를 뒤로 미루기 쉬움','고마움을 못 받으면 서운함이 커짐','거절을 어려워함'],g:'남을 돕는 만큼 나를 돌보는 연습을 하면, 4번의 솔직한 자기 이해가 깊어집니다.'},
+ 3:{n:'성취자',s:'목표를 세우고 결과로 증명하는 실행가입니다. 효율적으로 움직이며 주변에 동기를 줍니다.',st:['목표 달성 능력','상황 적응력과 추진력','사람들에게 동기를 주는 에너지'],c:['성과로만 나를 평가하기 쉬움','쉬는 것을 불안해함','감정을 뒤로 미루기 쉬움'],g:'성과와 상관없이 존재 자체로 가치 있다는 감각을 기르면, 6번의 협력과 신뢰가 더해집니다.'},
+ 4:{n:'예술가',s:'자신만의 감정과 개성을 소중히 여기는 사람입니다. 깊이 있는 감수성으로 의미를 찾습니다.',st:['풍부한 감수성과 표현력','진정성','남다른 미적 감각'],c:['감정 기복에 휩쓸리기 쉬움','없는 것에 마음이 머묾','남과 비교하며 소외감을 느낄 수 있음'],g:'감정을 행동으로 옮기는 꾸준함을 더하면, 1번의 단단한 실행력이 살아납니다.'},
+ 5:{n:'사색가',s:'관찰하고 이해하는 것을 좋아하는 탐구자입니다. 깊이 생각한 뒤 정확하게 판단합니다.',st:['분석력과 통찰','독립성','한 분야를 깊게 파는 집중력'],c:['혼자 생각만 하다 행동이 늦어짐','감정 표현이 적어 거리감을 줌','에너지를 지나치게 아낌'],g:'생각을 행동으로 먼저 옮겨 보는 경험을 쌓으면, 8번의 자신감과 추진력이 살아납니다.'},
+ 6:{n:'충성가',s:'신뢰와 안전을 중요하게 여기는 든든한 사람입니다. 미리 대비하고 끝까지 의리를 지킵니다.',st:['책임감과 성실함','위험을 미리 보는 눈','팀을 지키는 충성심'],c:['걱정이 커져 결정을 미룸','확신을 밖에서 찾으려 함','의심이 관계를 피곤하게 만듦'],g:'내 판단을 믿는 연습을 하면, 9번의 평온함과 여유가 찾아옵니다.'},
+ 7:{n:'열정가',s:'새로운 경험과 가능성을 즐기는 낙천가입니다. 주변을 밝게 만드는 에너지가 있습니다.',st:['긍정성과 회복력','빠른 아이디어','분위기를 살리는 힘'],c:['한 가지를 끝까지 하기 어려움','불편한 감정을 피하려 함','선택지를 너무 많이 열어 둠'],g:'한 가지에 머무르며 깊이를 경험하면, 5번의 집중력과 통찰이 더해집니다.'},
+ 8:{n:'도전자',s:'강한 의지로 상황을 이끄는 리더형입니다. 내 사람을 지키고 부당함에 맞섭니다.',st:['결단력과 추진력','보호 본능과 의리','위기에 강함'],c:['상대를 압도하기 쉬움','약한 모습을 숨김','화가 바로 드러남'],g:'마음을 열고 부드러움을 보여 주는 용기를 내면, 2번의 따뜻함이 살아납니다.'},
+ 9:{n:'평화주의자',s:'갈등을 피하고 조화를 만드는 편안한 사람입니다. 여러 입장을 두루 이해합니다.',st:['포용력과 수용','중재 능력','안정감을 주는 태도'],c:['내 의견을 미루기 쉬움','중요한 일을 미룸','갈등을 덮어 두다 쌓임'],g:'내가 원하는 것을 분명히 말하고 실행하면, 3번의 목표 의식과 활력이 더해집니다.'}
+};
+const KEY='ido_enneagram_v1';
+let ans = JSON.parse(localStorage.getItem(KEY)||'[]'); let cur = 0;
+const $ = id => document.getElementById(id);
+function show(id){ ['intro','quiz','result'].forEach(s=>$(s).classList.toggle('hide', s!==id)); window.scrollTo(0,0); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(ans)); }
+function render(){
+  const it = ITEMS[cur]; $('qtext').textContent = it.q;
+  $('num').textContent = (cur+1)+' / '+ITEMS.length; $('pct').textContent = Math.round(cur/ITEMS.length*100)+'%';
+  $('prog').style.width = (cur/ITEMS.length*100)+'%'; $('topcount').textContent = (cur+1)+'/'+ITEMS.length;
+  $('scale').innerHTML = LABELS.map((l,i)=>`<button data-v="${i+1}" class="${ans[cur]===i+1?'on':''}"><b>${i+1}</b>${l}</button>`).join('');
+  $('back').style.visibility = cur>0?'visible':'hidden';
+}
+$('scale').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; ans[cur]=+b.dataset.v; save(); if(cur<ITEMS.length-1){cur++;render();} else result(); });
+$('back').onclick = ()=>{ if(cur>0){cur--;render();} };
+$('restart').onclick = ()=>{ if(confirm('처음부터 다시 할까요?')){ ans=[]; save(); cur=0; render(); } };
+$('start').onclick = ()=>{ ans=[]; save(); cur=0; show('quiz'); render(); };
+$('resume').onclick = ()=>{ cur=Math.min(ans.findIndex(a=>!a)>=0?ans.findIndex(a=>!a):ans.length, ITEMS.length-1); show('quiz'); render(); };
+$('again').onclick = ()=>{ ans=[]; save(); cur=0; show('intro'); $('resume').classList.add('hide'); };
+function result(){
+  const sc={1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0}, rv={1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0}; const v={};
+  ITEMS.forEach((it,i)=>{ const a=ans[i]||3; if(it.t){ const s=it.r?6-a:a; sc[it.t]+=s; if(it.r) rv[it.t]+=s; } else v[it.v]=a; });
+  const order = Object.keys(sc).map(Number).sort((a,b)=> sc[b]-sc[a] || rv[b]-rv[a]);
+  const m = order[0]; const L = m===1?9:m-1, R = m===9?1:m+1; const w = sc[L]>=sc[R]?L:R;
+  const T = TYPES[m];
+  $('rname').textContent = m+'번 '+T.n+' · '+m+'w'+w; $('rsum').textContent = T.s+' 날개는 '+w+'번 '+TYPES[w].n+'입니다.';
+  $('rstr').innerHTML = T.st.map(x=>'<li>'+x+'</li>').join(''); $('rcare').innerHTML = T.c.map(x=>'<li>'+x+'</li>').join(''); $('rgrow').textContent = T.g;
+  const mx = Math.max(...Object.values(sc));
+  $('rows').innerHTML = order.map(t=>`<div class="row ${t===m?'main':''}"><span>${t}번 ${TYPES[t].n}</span><span class="g"><i style="width:${Math.round((sc[t]-13)/52*100)}%"></i></span><span>${sc[t]}</span></div>`).join('');
+  const warn=[]; if(v.attn && v.attn!==3) warn.push('중간에 \'보통이다\'를 고르도록 안내한 문항의 응답이 달랐습니다.'); if(v.sd===5) warn.push('지나치게 바람직한 방향으로 답했을 수 있습니다.'); if(v.honest && v.honest<=2) warn.push('솔직하게 답하지 않았다고 응답했습니다.');
+  $('rwarn').innerHTML = warn.length? '<div class="warn">'+warn.join(' ')+' 시간을 두고 다시 해 보면 더 정확한 결과를 얻을 수 있습니다.</div>' : '';
+  $('share').onclick = ()=>{ const t='[이도 에니어그램 테스트] 나는 '+m+'번 '+T.n+' ('+m+'w'+w+')\nhttps://www.eidofood.com/enneagram/test.html'; navigator.clipboard.writeText(t).then(()=>alert('결과가 복사되었습니다.')); };
+  $('topcount').textContent=''; show('result');
+}
+if (ans.filter(Boolean).length) { if (ans.filter(Boolean).length>=ITEMS.length) { $('resume').classList.remove('hide'); $('resume').textContent='지난 결과 보기'; $('resume').onclick=result; } else { $('resume').classList.remove('hide'); $('resume').textContent='이어서 하기 ('+ans.filter(Boolean).length+'/'+ITEMS.length+')'; } }
+</script>
+</body>
+</html>
