@@ -241,10 +241,30 @@
 
 .line-body .qty { justify-self: start; }
 input[type='checkbox'] { accent-color: #000; }
-.postcode-layer { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.4); display: grid; place-items: center; }
-.postcode-box { position: relative; width: min(500px, 94vw); height: min(560px, 86vh); background: #fff; padding-top: 44px; }
-.postcode-body { width: 100%; height: 100%; }
-.postcode-close { position: absolute; top: 10px; right: 14px; font-size: 14px; text-decoration: underline; }
+/* 주소 찾기 창 (2026-12-13 재디자인) — PC 가운데 창 · 휴대폰 전체 화면. 머리(제목 · ✕) | 안내 한 줄 | 카카오 검색 */
+.postcode-layer { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: rgba(0, 0, 0, .45); animation: pc-fade .15s ease-out; }
+.postcode-box { display: flex; flex-direction: column; width: min(480px, 94vw); height: min(640px, 88vh); background: #fff; border: 1px solid var(--ink); animation: pc-up .2s ease-out; }
+.postcode-head { flex: none; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 8px 0 20px; border-bottom: 1px solid var(--ink); }
+.postcode-head b { font-size: 16px; font-weight: 800; }
+.postcode-close { width: 44px; height: 44px; font-size: 18px; line-height: 1; color: var(--ink); }
+.postcode-hint { flex: none; margin: 0; padding: 12px 20px 4px; font-size: 12px; color: var(--sub); }
+.postcode-body { flex: 1; min-height: 0; }
+@keyframes pc-fade { from { opacity: 0; } }
+@keyframes pc-up { from { opacity: 0; transform: translateY(12px); } }
+@media (max-width: 640px) {
+  .postcode-layer { place-items: stretch; background: #fff; }
+  .postcode-box { width: 100%; height: 100dvh; border: 0; }
+}
+/* 주소 칸 — 비었을 때 '주소 찾기' 한 칸, 고른 뒤 (우편번호) 주소 · 변경 */
+.addr-field { display: grid; gap: 8px; font-size: 13px; font-weight: 600; }
+.addr-search { display: flex; align-items: center; gap: 8px; width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--ink); background: #fff; font: inherit; font-size: 15px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.addr-search:hover { background: #fafafa; }
+.addr-picked { display: flex; border: 1px solid var(--line); background: #fafafa; }
+.addr-main { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; min-height: 48px; padding: 13px 14px; text-align: left; font: inherit; font-size: 15px; font-weight: 400; line-height: 1.45; color: var(--ink); cursor: pointer; }
+.addr-zip { flex: none; font-size: 13px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.addr-change { flex: none; width: 64px; border-left: 1px solid var(--line); font: inherit; font-size: 13px; font-weight: 600; color: var(--sub); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.addr-field input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--line); font: inherit; font-size: 15px; font-weight: 400; background: #fff; outline: none; }
+.addr-field input:focus { border-color: var(--ink); }
 .fields input[type='checkbox'] { width: auto; height: auto; padding: 0; }
 .fields label.check { display: flex; font-weight: 400; font-size: 14px; }
 .gnb-main a { color: var(--mute); }

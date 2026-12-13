@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Agreements, emptyAgree, requiredOk } from '../components/Agreements'
 import { Page } from '../components/Layout'
@@ -101,13 +101,24 @@ export function CartPage() {
 
 const EMPTY_ADDR = { name: '', phone: '', zip: '', addr1: '', addr2: '' }
 
-// 다음(카카오) 우편번호 — 무료, 키 없음
+// 카카오 우편번호 — 무료, 키 없음. t1.daumcdn.net 은 2026년 말 종료 → t1.kakaocdn.net (2026-12-13, 서비스 공지)
 let postcodeLoading = null
+const POSTCODE_THEME = {
+  bgColor: '#FFFFFF',
+  searchBgColor: '#FFFFFF',
+  contentBgColor: '#FFFFFF',
+  pageBgColor: '#FFFFFF',
+  textColor: '#111111',
+  queryTextColor: '#111111',
+  postcodeTextColor: '#FF4800',
+  emphTextColor: '#111111',
+  outlineColor: '#E4E4E4',
+}
 const openPostcode = (onPick) => {
   postcodeLoading ??= new Promise((resolve, reject) => {
-    if (window.daum?.Postcode) return resolve()
+    if (window.daum?.Postcode || window.kakao?.Postcode) return resolve()
     const s = document.createElement('script')
-    s.src = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
+    s.src = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
     s.onload = resolve
     s.onerror = () => {
       postcodeLoading = null
@@ -115,28 +126,52 @@ const openPostcode = (onPick) => {
     }
     document.head.appendChild(s)
   })
-  // 새 창 대신 화면 위 레이어로 (모바일 · 팝업 차단에서도 동작)
+  // 새 창 대신 화면 위 레이어 (모바일 · 팝업 차단에서도 동작). PC = 가운데 창, 휴대폰 = 전체 화면 (2026-12-13 재디자인)
   return postcodeLoading.then(() => {
+    const Postcode = window.kakao?.Postcode || window.daum.Postcode
     const layer = document.createElement('div')
     layer.className = 'postcode-layer'
-    layer.innerHTML = '<div class="postcode-box"><button type="button" class="postcode-close">닫기</button><div class="postcode-body"></div></div>'
-    const close = () => layer.remove()
+    layer.innerHTML =
+      '<div class="postcode-box" role="dialog" aria-modal="true" aria-label="주소 찾기">' +
+      '<div class="postcode-head"><b>주소 찾기</b><button type="button" class="postcode-close" aria-label="닫기">✕</button></div>' +
+      '<p class="postcode-hint">도로명 · 지번 · 건물명으로 검색해 주세요</p>' +
+      '<div class="postcode-body"></div></div>'
+    const prevOverflow = document.body.style.overflow
+    const onKey = (e) => e.key === 'Escape' && close()
+    const close = () => {
+      layer.remove()
+      document.body.style.overflow = prevOverflow
+      document.removeEventListener('keydown', onKey)
+    }
     layer.querySelector('.postcode-close').onclick = close
     layer.onclick = (e) => e.target === layer && close()
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden' // 뒤 화면이 같이 스크롤되지 않게
     document.body.appendChild(layer)
-    new window.daum.Postcode({
+    new Postcode({
       oncomplete: (d) => {
         onPick({ zip: d.zonecode, addr1: d.roadAddress || d.jibunAddress })
         close()
       },
       width: '100%',
       height: '100%',
+      theme: POSTCODE_THEME,
+      hideMapBtn: true,
+      hideEngBtn: true,
+      focusInput: true,
     }).embed(layer.querySelector('.postcode-body'))
   })
 }
 
 export function AddressFields({ value, onChange }) {
   const set = (k) => (e) => onChange({ ...value, [k]: e.target.value })
+  const detail = useRef(null)
+  // 주소 고르면 상세 주소 칸으로 바로
+  const find = () =>
+    openPostcode((a) => {
+      onChange({ ...value, ...a })
+      setTimeout(() => detail.current?.focus(), 50)
+    }).catch((e) => alert(e.message))
   return (
     <div className="fields">
       <label>
@@ -147,17 +182,30 @@ export function AddressFields({ value, onChange }) {
         휴대폰
         <input value={value.phone} onChange={set('phone')} inputMode="tel" placeholder="010-0000-0000" />
       </label>
-      <label>
-        주소
-        <span className="row-input">
-          <input value={value.zip} readOnly placeholder="우편번호" className="zip" />
-          <button type="button" className="btn-line small" onClick={() => openPostcode((a) => onChange({ ...value, ...a })).catch((e) => alert(e.message))}>
-            우편번호 찾기
+      {/* 주소 — label 안에 버튼을 두면 누른 게 우편번호 칸으로 가던 것 → 따로 둠. 칸 자체를 눌러도 검색 */}
+      <div className="addr-field" role="group" aria-label="주소">
+        <span className="addr-label">주소</span>
+        {value.addr1 ? (
+          <div className="addr-picked">
+            <button type="button" className="addr-main" onClick={find}>
+              <span className="addr-zip">{value.zip}</span>
+              <span>{value.addr1}</span>
+            </button>
+            <button type="button" className="addr-change" onClick={find}>
+              변경
+            </button>
+          </div>
+        ) : (
+          <button type="button" className="addr-search" onClick={find}>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path d="M15.5 15.5L20 20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            주소 찾기
           </button>
-        </span>
-        <input value={value.addr1} readOnly placeholder="기본 주소" />
-        <input value={value.addr2} onChange={set('addr2')} placeholder="상세 주소" maxLength={100} />
-      </label>
+        )}
+        <input ref={detail} value={value.addr2} onChange={set('addr2')} placeholder="상세 주소 (동 · 호수)" maxLength={100} aria-label="상세 주소" />
+      </div>
     </div>
   )
 }
